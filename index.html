@@ -846,6 +846,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       <button class="dr-item" onclick="drGo('xgCourse()',8)"><span class="dr-ico">🎬</span><span>Video কোর্স<small>তালিকা, দেখা ও practice</small></span></button>
       <button class="dr-item" onclick="drGo('vrOpen(\'drawer\')',8)"><span class="dr-ico">📊</span><span>Video রিপোর্ট<small>সাপ্তাহিক দেখা, প্রোগ্রেস ও PDF</small></span></button>
       <button class="dr-item" onclick="drGo('mrOpen(\'drawer\')',8)"><span class="dr-ico">📆</span><span>মাসিক রিপোর্ট<small>পুরো মাসের chart, তুলনা ও PDF</small></span></button>
+      <button class="dr-item" onclick="drGo('dfFabToggle()',8)"><span class="dr-ico">🎛️</span><span>ভাসমান মেনু (বাবল)<small>টাইমার চালু/বন্ধ, অর্থ লুকাও/দেখাও — চালু/বন্ধ করো</small></span></button>
       <button class="dr-item" onclick="drGo('dfBackupOpen()',8)"><span class="dr-ico">🛡️</span><span>Backup ও শেয়ার<small>Auto backup, Drive/WhatsApp-এ পাঠানো</small></span></button>
       <button class="dr-item" onclick="drGo('xgVidEdit(null)',8)"><span class="dr-ico">➕</span><span>Video যোগ করো<small>link + transcript</small></span></button>
       <button class="dr-item" onclick="drGo('xgPlaylist()',8)"><span class="dr-ico">🎞</span><span>নতুন Playlist<small>খালি বা YouTube লিংক থেকে</small></span></button>
@@ -8447,7 +8448,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
   tk=setInterval(tick,1000);
   window.addEventListener('load', function(){ setTimeout(function(){ ui(true); },2600); });
   window._stDbg=function(){ return D; };
-  window._stApi={days:function(){ return D.days; },human:human,clock:clock,ymd:ymd};
+  window._stApi={days:function(){ return D.days; },human:human,clock:clock,ymd:ymd,adj:function(k,ms){ D.days[k]=Math.max(0,(D.days[k]||0)+ms); save(); ui(true); }};
 })();
 </script>
 
@@ -9350,6 +9351,190 @@ try{ xhRender(); }catch(e){ console.error(e); }
   }
   var _st=showToast;
   showToast=function(msg,a,b){ try{ var n=(typeof msg==='string')?parse(msg):null; if(n){ var apk=/Downloads ফোল্ডারে/.test(msg); dfDlPop(n,apk?'Downloads ফোল্ডারে':'আপনার Downloads ফোল্ডারে'); return; } }catch(e){} return _st.apply(this,arguments); };
+})();
+</script>
+<style>
+#dfFabBack{position:fixed;inset:0;z-index:149;display:none;background:rgba(0,0,0,.30);}
+#dfFabBack.open{display:block;}
+#dfFab{position:fixed;z-index:152;display:none;--fs:1;width:calc(44px*var(--fs));height:calc(44px*var(--fs));left:0;top:0;}
+#dfFab.on{display:block;}
+#dfFab .dffb-main{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:0;padding:0;background:linear-gradient(145deg,var(--blue),#6a8bff);color:#fff;box-shadow:0 6px 18px rgba(67,97,238,.45);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2;transition:box-shadow .2s;}
+#dfFab .dffb-main svg{position:absolute;width:calc(20px*var(--fs));height:calc(20px*var(--fs));transition:opacity .15s,transform .2s;pointer-events:none;}
+#dfFab .dffb-main .ix{opacity:0;transform:rotate(-90deg);}
+#dfFab.open .dffb-main .ig{opacity:0;transform:rotate(90deg);}
+#dfFab.open .dffb-main .ix{opacity:1;transform:none;}
+#dfFab.open .dffb-main{background:var(--card);color:var(--text);box-shadow:0 0 0 2px var(--blue),0 6px 18px rgba(0,0,0,.4);}
+#dfFab.run .dffb-main{box-shadow:0 0 0 3px var(--green),0 6px 18px rgba(0,0,0,.38);}
+#dfFab.pz .dffb-main{box-shadow:0 0 0 3px var(--gold),0 6px 18px rgba(0,0,0,.38);}
+#dfFab .dffb-it{position:absolute;left:50%;top:50%;width:calc(38px*var(--fs));height:calc(38px*var(--fs));margin:calc(-19px*var(--fs)) 0 0 calc(-19px*var(--fs));border-radius:50%;border:1.5px solid var(--borderL);padding:0;background:var(--card);color:var(--cyan);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translate(0,0) scale(.2);transition:transform .22s cubic-bezier(.2,.9,.3,1.25),opacity .15s;z-index:1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#dfFab.open .dffb-it{opacity:1;pointer-events:auto;}
+#dfFab .dffb-it svg{width:calc(18px*var(--fs));height:calc(18px*var(--fs));pointer-events:none;}
+#dfFab .dffb-it .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font-size:calc(9.5px*var(--fs));font-weight:800;line-height:1;color:var(--text);background:var(--navy);border:1px solid var(--border);padding:2px 6px;border-radius:8px;pointer-events:none;}
+#dfFab .dffb-it.sc .em{font-size:calc(17px*var(--fs));line-height:1;pointer-events:none;}
+#dfFab .dffb-it.sc .lb{max-width:calc(74px*var(--fs));overflow:hidden;text-overflow:ellipsis;}
+#dfFab .dffb-it.sc{background:var(--card);}
+#dfFab .dffb-it.ed{color:var(--gold);}
+#dfFab .dffb-it.act{background:var(--green);border-color:var(--green);color:#06071a;}
+#dfFab .dffb-it.dim{opacity:.55!important;}
+#dfFab .dffb-it.cl{background:rgba(70,74,92,.95);color:#fff;}
+.wk-man{width:100%;margin:-4px 0 12px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;border-radius:14px;border:1.5px dashed var(--cyan);background:var(--card);color:var(--text);font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;}
+.wm-in{width:100%;box-sizing:border-box;padding:12px 6px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:20px;font-weight:900;text-align:center;font-family:inherit;}
+.wm-chip{padding:7px 12px;border-radius:99px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+</style>
+<script>
+// ── ভাসমান বাবল-মেনু: টাইমার চালু/পজ/রিজিউম/বন্ধ + অর্থ লুকাও/দেখাও + নিজের শর্টকাট। টেনে সরানো যায় ──
+(function(){
+  var K='df_fab', ON='df_fab_on', SCK='df_fab_sc', MAXSC=6;
+  var S=loadLS(K,null)||{}; if(typeof S!=='object') S={};
+  var root,back,main,its={},open=false, R1=['start','stop','hide','show','edit'];
+  var P={ grid:'M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z',
+    play:'M8 5v14l11-7z', pause:'M6 5h4v14H6zm8 0h4v14h-4z', stop:'M6 6h12v12H6z',
+    eye:'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z',
+    eyeoff:'M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z',
+    edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+    close:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z' };
+  function svg(p){ return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="'+p+'"/></svg>'; }
+  function fs(){ return 0.82; }
+  function bs(){ return 44*fs(); }
+  function W(){ return window.innerWidth; } function Hh(){ return window.innerHeight; }
+  function cl(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function clampPos(){ var b=bs(); S.x=cl(typeof S.x==='number'?S.x:W()-b-8,4,Math.max(4,W()-b-4)); S.y=cl(typeof S.y==='number'?S.y:Math.round(Hh()*0.55),4,Math.max(4,Hh()-b-4)); }
+  function save(){ saveLS(K,{x:Math.round(S.x),y:Math.round(S.y)}); }
+  function isOn(){ return loadLS(ON,true)!==false; }
+  function tstate(){ var c=document.getElementById('stChip'); if(!c||c.style.display==='none') return 'idle'; return c.classList.contains('pz')?'pause':'run'; }
+  function hidden(){ return !!loadLS('df_pbn',false); }
+  function cat(){ try{ return xhCat(); }catch(e){ return []; } }
+  function scList(){ var c=cat(), L=loadLS(SCK,[]); if(!Array.isArray(L)) L=[]; return L.filter(function(code){ return c.some(function(x){ return x.code===code; }); }).slice(0,MAXSC); }
+  var LB={start:'চালু',stop:'বন্ধ',hide:'অর্থ লুকাও',show:'অর্থ দেখাও',edit:'সাজাও'};
+  function itemHtml(a){
+    if(a.indexOf('sc:')===0){ var code=a.slice(3), x=cat().filter(function(q){ return q.code===code; })[0]; if(!x) return '';
+      return '<button type="button" class="dffb-it sc" data-a="'+esc(a)+'" aria-label="'+esc(x.lab)+'"><span class="em">'+esc(x.ico)+'</span><span class="lb">'+esc(x.lab)+'</span></button>'; }
+    var ic=a==='start'?P.play:a==='stop'?P.stop:a==='hide'?P.eyeoff:a==='show'?P.eye:P.edit;
+    return '<button type="button" class="dffb-it'+(a==='edit'?' ed':'')+'" data-a="'+a+'" aria-label="'+LB[a]+'">'+svg(ic)+'<span class="lb">'+LB[a]+'</span></button>';
+  }
+  function mount(){
+    if(!root) return; root.querySelectorAll('.dffb-it').forEach(function(b){ b.remove(); }); its={};
+    var h=''; R1.concat(scList().map(function(c){ return 'sc:'+c; })).forEach(function(a){ h+=itemHtml(a); });
+    root.insertAdjacentHTML('afterbegin',h);
+    root.querySelectorAll('.dffb-it').forEach(function(b){ its[b.getAttribute('data-a')]=b; b.addEventListener('click',function(e){ e.stopPropagation(); act(b.getAttribute('data-a')); }); });
+    if(open){ refresh(); place(); }
+  }
+  function build(){
+    if(root) return;
+    back=document.createElement('div'); back.id='dfFabBack'; back.addEventListener('click',function(){ setOpen(false); }); document.body.appendChild(back);
+    root=document.createElement('div'); root.id='dfFab';
+    root.innerHTML='<button type="button" class="dffb-main" aria-label="দ্রুত মেনু">'+svg(P.grid).replace('<svg','<svg class="ig"')+svg(P.close).replace('<svg','<svg class="ix"')+'</button>';
+    document.body.appendChild(root); main=root.querySelector('.dffb-main'); mount(); drag();
+  }
+  function apply(){ if(!root) return; root.style.setProperty('--fs',fs()); clampPos(); root.style.left=S.x+'px'; root.style.top=S.y+'px'; root.classList.toggle('on',isOn()); if(!isOn()&&open) setOpen(false); }
+  function place(){
+    var f=fs(), b=bs(), cx=S.x+b/2, cy=S.y+b/2, th=Math.atan2(Hh()/2-cy,W()/2-cx), ir=19*f, lab=18*f;
+    function ring(list,R){ var n=list.length; list.forEach(function(a,i){ var ang=n===1?th:th+(i-(n-1)/2)*(Math.PI/(n-1)), dx=R*Math.cos(ang), dy=R*Math.sin(ang), ax=cl(cx+dx,ir+4,W()-ir-4), ay=cl(cy+dy,ir+4,Hh()-ir-lab-4); if(its[a]){ its[a].__t='translate('+(ax-cx)+'px,'+(ay-cy)+'px) scale(1)'; if(open) its[a].style.transform=its[a].__t; } }); }
+    ring(R1,92*f); ring(scList().map(function(c){ return 'sc:'+c; }),170*f);
+  }
+  function refresh(){
+    if(!root||!its.start) return; var ts=tstate(), hd=hidden();
+    root.classList.toggle('run',ts==='run'); root.classList.toggle('pz',ts==='pause');
+    its.start.classList.toggle('act',ts==='run'); its.start.querySelector('.lb').textContent=ts==='run'?'পজ':ts==='pause'?'রিজিউম':'চালু'; var pth=its.start.querySelector('path'); if(pth) pth.setAttribute('d',ts==='run'?P.pause:P.play);
+    its.stop.classList.toggle('dim',ts==='idle');
+    its.hide.classList.toggle('act',hd); its.show.classList.toggle('act',!hd);
+  }
+  function setOpen(v){
+    build(); open=!!v; root.classList.toggle('open',open); back.classList.toggle('open',open);
+    if(open){ refresh(); place(); } else { Object.keys(its).forEach(function(a){ its[a].style.transform=''; }); }
+  }
+  function setMean(hide){
+    saveLS('df_pbn',hide);
+    try{ xpPBnApply(); }catch(e){}
+    var bx=document.getElementById('srBnBox'), bt=document.getElementById('srBnBtn');
+    if(bx){ bx.style.display=hide?'none':'block'; if(bt) bt.textContent=hide?'🇧🇩 অনুবাদ দেখাও':'🇧🇩 অনুবাদ লুকাও'; }
+    var onRead=false; try{ var t=document.getElementById('srText'); onRead=!!(t&&t.offsetParent!==null)||!!(document.getElementById('srPairs')&&document.getElementById('srPairs').offsetParent!==null); }catch(e){}
+    showToast((hide?'🙈 অর্থ লুকানো হলো':'👁 অর্থ দেখানো হচ্ছে')+(onRead?'':' — Story পড়ার পাতায় কাজ করবে'));
+  }
+  function act(a){
+    if(a==='edit'){ setOpen(false); dfFabEdit(); return; }
+    if(a.indexOf('sc:')===0){ var code=a.slice(3), c=cat(), i=-1; c.forEach(function(x,k){ if(x.code===code) i=k; }); setOpen(false); if(i>=0) xhGo(i); return; }
+    if(a==='start'){ var ts=tstate(); if(ts==='run'){ window.stPause(); showToast('⏸ টাইমার পজ হলো — আবার চাপলে রিজিউম'); } else { window.stStart(); showToast(ts==='pause'?'▶ টাইমার রিজিউম হলো':'▶ টাইমার চালু হলো'); } }
+    else if(a==='stop'){ if(tstate()==='idle') showToast('ℹ️ টাইমার চালু নেই'); else window.stStop(); }
+    else if(a==='hide') setMean(true);
+    else if(a==='show') setMean(false);
+    setTimeout(refresh,60); setOpen(false);
+  }
+  function drag(){
+    var sx,sy,ox,oy,on=false,moved=false,pid,raf=0;
+    main.addEventListener('pointerdown',function(e){ if(e.button>0) return; sx=e.clientX; sy=e.clientY; ox=S.x; oy=S.y; moved=false; on=true; pid=e.pointerId; try{ main.setPointerCapture(pid); }catch(_){} });
+    main.addEventListener('pointermove',function(e){ if(!on||e.pointerId!==pid) return; var dx=e.clientX-sx, dy=e.clientY-sy; if(!moved&&Math.abs(dx)+Math.abs(dy)<6) return; moved=true; if(e.cancelable) e.preventDefault(); var b=bs(); S.x=cl(ox+dx,4,Math.max(4,W()-b-4)); S.y=cl(oy+dy,4,Math.max(4,Hh()-b-4)); if(!raf) raf=requestAnimationFrame(function(){ raf=0; root.style.left=S.x+'px'; root.style.top=S.y+'px'; }); });
+    function end(e){ if(!on||(e&&e.pointerId!==pid)) return; on=false; try{ main.releasePointerCapture(pid); }catch(_){} if(raf){ cancelAnimationFrame(raf); raf=0; root.style.left=S.x+'px'; root.style.top=S.y+'px'; }
+      if(moved){ save(); if(open) place(); } else if(e&&e.type==='pointerup') setOpen(!open); }
+    main.addEventListener('pointerup',end); main.addEventListener('pointercancel',end);
+  }
+  // ---- শর্টকাট সাজানো (যোগ / মোছা / ক্রম) ----
+  function saveSc(L){ saveLS(SCK,L); mount(); dfFabEdit(); }
+  window.dfFabEdit=function(){
+    var c=cat(), cur=scList();
+    var h='<div style="font-size:17px;font-weight:900;color:var(--text);margin-bottom:4px;">✏️ বাবল সাজাও</div><div style="font-size:12px;color:var(--sub);margin-bottom:12px;">মেনুর যেকোনো feature এখানে shortcut হিসেবে রাখো — চাইলে সরাও, ক্রম বদলাও।</div>';
+    h+='<div style="font-size:13px;font-weight:800;color:var(--text);margin:4px 0 6px;">বাবলে এখন ('+cur.length+'/'+MAXSC+')</div>';
+    if(!cur.length) h+='<div style="font-size:12px;color:var(--muted);padding:6px 2px 10px;">এখনো কোনো shortcut নেই — নিচ থেকে বেছে নাও।</div>';
+    cur.forEach(function(code,i){ var x=c.filter(function(q){ return q.code===code; })[0]; h+='<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;background:var(--card);"><span style="font-size:20px;">'+esc(x.ico)+'</span><div style="flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--text);">'+esc(x.lab)+'</div><button onclick="dfFabMv('+i+',-1)" '+(i?'':'disabled')+' style="width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;opacity:'+(i?1:.3)+';">↑</button><button onclick="dfFabMv('+i+',1)" '+(i<cur.length-1?'':'disabled')+' style="width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;opacity:'+(i<cur.length-1?1:.3)+';">↓</button><button onclick="dfFabRm('+i+')" style="width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--red);cursor:pointer;">✕</button></div>'; });
+    h+='<div style="font-size:13px;font-weight:800;color:var(--text);margin:14px 0 6px;">⚡ যোগ করার জন্য বেছে নাও</div><div style="max-height:34vh;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;">';
+    c.forEach(function(x,i){ var on=cur.indexOf(x.code)>=0; h+='<button onclick="dfFabQ('+i+')" style="padding:7px 10px;border-radius:16px;border:1.5px solid '+(on?'var(--blue)':'var(--border)')+';background:'+(on?'#4361ee26':'var(--card)')+';color:var(--text);font-size:12px;font-weight:700;cursor:pointer;">'+esc(x.ico)+' '+esc(x.lab)+'</button>'; });
+    h+='</div><div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-ghost" style="flex:1;" onclick="dfFabClear()">↺ সব মুছো</button><button class="btn btn-blue" style="flex:1;" onclick="closeModal()">✓ হয়েছে</button></div>';
+    document.getElementById('modalBody').innerHTML=h; document.getElementById('modalOverlay').classList.add('open');
+  };
+  window.dfFabQ=function(i){ var x=cat()[i]; if(!x) return; var L=scList(), p=L.indexOf(x.code); if(p>=0) L.splice(p,1); else if(L.length<MAXSC) L.push(x.code); else { showToast('সর্বোচ্চ '+MAXSC+'টা'); return; } saveSc(L); };
+  window.dfFabMv=function(i,d){ var L=scList(), j=i+d; if(j<0||j>=L.length) return; var t=L[i]; L[i]=L[j]; L[j]=t; saveSc(L); };
+  window.dfFabRm=function(i){ var L=scList(); L.splice(i,1); saveSc(L); };
+  window.dfFabClear=function(){ saveSc([]); };
+  window.dfFabToggle=function(){ var v=!isOn(); saveLS(ON,v); build(); apply(); showToast(v?'🎛️ ভাসমান মেনু চালু হলো':'🎛️ ভাসমান মেনু বন্ধ হলো'); };
+  window.dfFabReset=function(){ S={}; try{ localStorage.removeItem(K); }catch(e){} build(); apply(); };
+  window.addEventListener('resize',function(){ if(root){ apply(); if(open) place(); } });
+  function init(){ build(); apply(); refresh(); setInterval(function(){ if(root&&isOn()) refresh(); },900); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<script>
+// ── সাপ্তাহিক রিপোর্ট: ম্যানুয়ালি পড়ার সময় যোগ (ঘণ্টা / মিনিট / সেকেন্ড) — অফলাইনে পড়লে ──
+(function(){
+  var A=function(){ return window._stApi; };
+  function n0(v){ v=parseInt(v,10); return isFinite(v)&&v>0?v:0; }
+  function human(ms){ var s=Math.round(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60, o=[]; if(h) o.push(h+' ঘ'); if(m) o.push(m+' মি'); if(x||!o.length) o.push(x+' সে'); return o.join(' '); }
+  var DN=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+  function dlabel(k){ var q=String(k).split('-'); var d=new Date(+q[0],+q[1]-1,+q[2]); return DN[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear(); }
+  function tot(){ return ((n0(document.getElementById('wmH').value)*60+n0(document.getElementById('wmM').value))*60+n0(document.getElementById('wmS').value))*1000; }
+  window.wmPrev=function(){ var e=document.getElementById('wmPv'); if(!e) return; var ms=tot(), k=document.getElementById('wmD').value; e.textContent=ms>0?('যোগ হবে: '+human(ms)+(k?' · '+dlabel(k):'')):'ঘণ্টা / মিনিট / সেকেন্ড লিখুন'; e.style.color=ms>0?'var(--cyan)':'var(--muted)'; };
+  window.wmSet=function(h,m,s){ document.getElementById('wmH').value=h||''; document.getElementById('wmM').value=m||''; document.getElementById('wmS').value=s||''; wmPrev(); };
+  function logHtml(){ var L=loadLS('df_manual',[]); if(!Array.isArray(L)||!L.length) return ''; var h='<div style="font-size:12px;font-weight:800;color:var(--sub);margin:16px 0 6px;text-align:left;">আগে যোগ করা (ভুল হলে ✕ দিয়ে মুছুন)</div>';
+    L.slice(0,8).forEach(function(r){ h+='<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:left;"><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;color:var(--text);">'+human(r.ms)+'</div><div style="font-size:11px;color:var(--sub);">'+dlabel(r.k)+(r.note?' · '+String(r.note).replace(/[<>&]/g,''):'')+'</div></div><button class="btn btn-ghost" style="flex:none;padding:6px 10px;" onclick="wmDel('+r.id+')">✕</button></div>'; });
+    return h; }
+  window.wkManOpen=function(){
+    var off=window._wkOff||0, t=new Date(), diff=(t.getDay()+1)%7, st=new Date(t.getFullYear(),t.getMonth(),t.getDate()-diff+off*7), d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+6); if(d>t) d=t;
+    var mx=A().ymd(t);
+    var h='<div style="text-align:center;"><div style="width:62px;height:62px;margin:0 auto 10px;border-radius:20px;background:linear-gradient(135deg,#0f9d77,#34d3a0);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px #0f9d7755;">✍️</div>'
+     +'<div style="font-size:19px;font-weight:900;color:var(--text);">ম্যানুয়ালি পড়ার সময় যোগ</div><div style="font-size:12px;color:var(--sub);margin:4px 0 14px;">অফলাইনে / বই-খাতায় পড়লে কতক্ষণ পড়েছো লিখে দাও</div>'
+     +'<div style="text-align:left;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:4px;">তারিখ</div><input id="wmD" type="date" max="'+mx+'" value="'+A().ymd(d)+'" oninput="wmPrev()" class="wm-in" style="font-size:15px;margin-bottom:12px;">'
+     +'<div style="display:flex;gap:8px;"><div style="flex:1;"><div style="font-size:12px;font-weight:800;color:var(--sub);margin-bottom:4px;">ঘণ্টা</div><input id="wmH" type="number" inputmode="numeric" min="0" max="24" placeholder="0" oninput="wmPrev()" class="wm-in"></div>'
+     +'<div style="flex:1;"><div style="font-size:12px;font-weight:800;color:var(--sub);margin-bottom:4px;">মিনিট</div><input id="wmM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" oninput="wmPrev()" class="wm-in"></div>'
+     +'<div style="flex:1;"><div style="font-size:12px;font-weight:800;color:var(--sub);margin-bottom:4px;">সেকেন্ড</div><input id="wmS" type="number" inputmode="numeric" min="0" max="59" placeholder="0" oninput="wmPrev()" class="wm-in"></div></div>'
+     +'<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 6px;"><button class="wm-chip" onclick="wmSet(0,15,0)">১৫ মি</button><button class="wm-chip" onclick="wmSet(0,30,0)">৩০ মি</button><button class="wm-chip" onclick="wmSet(0,45,0)">৪৫ মি</button><button class="wm-chip" onclick="wmSet(1,0,0)">১ ঘ</button><button class="wm-chip" onclick="wmSet(2,0,0)">২ ঘ</button></div>'
+     +'<input id="wmN" type="text" maxlength="40" placeholder="নোট (ঐচ্ছিক) — যেমন: বই পড়েছি" class="wm-in" style="font-size:13px;font-weight:600;margin:6px 0 8px;text-align:left;padding:10px 12px;">'
+     +'<div id="wmPv" style="font-size:13px;font-weight:800;min-height:20px;margin-bottom:12px;"></div>'
+     +'<div style="display:flex;gap:10px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">বাতিল</button><button class="btn btn-blue" style="flex:2;" onclick="wmAdd()">✅ যোগ করো</button></div>'+logHtml()+'</div>';
+    document.getElementById('modalBody').innerHTML=h; document.getElementById('modalOverlay').classList.add('open'); wmPrev();
+  };
+  window.wmAdd=function(){
+    var ms=tot(), k=document.getElementById('wmD').value, note=(document.getElementById('wmN').value||'').trim();
+    if(!(ms>0)){ showToast('❗ সময় লিখুন'); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){ showToast('❗ তারিখ বাছুন'); return; }
+    if(k>A().ymd(new Date())){ showToast('❗ ভবিষ্যতের তারিখে যোগ করা যায় না'); return; }
+    var cur=A().days()[k]||0; if(cur+ms>86400000){ showToast('❗ এক দিনে ২৪ ঘণ্টার বেশি হতে পারে না (ওই দিনে আছে '+human(cur)+')'); return; }
+    var L=loadLS('df_manual',[]); if(!Array.isArray(L)) L=[]; L.unshift({id:Date.now(),k:k,ms:ms,note:note}); saveLS('df_manual',L.slice(0,200));
+    A().adj(k,ms); closeModal(); try{ xpWeekGo(0); }catch(e){}
+    showToast('✅ '+human(ms)+' যোগ হলো — '+dlabel(k));
+  };
+  window.wmDel=function(id){ var L=loadLS('df_manual',[]), r=null; L=L.filter(function(x){ if(x.id===id){ r=x; return false; } return true; }); if(!r) return; A().adj(r.k,-r.ms); saveLS('df_manual',L); try{ xpWeekGo(0); }catch(e){} showToast('🗑 মুছে ফেলা হলো'); wkManOpen(); };
+  function inject(){ var b=document.getElementById('pgWeeklyBody'); if(!b||b.querySelector('#wkMan')) return; var hero=b.querySelector('.wk-hero'); if(!hero) return; var x=document.createElement('button'); x.id='wkMan'; x.className='wk-man'; x.type='button'; x.innerHTML='✍️ ম্যানুয়ালি পড়ার সময় যোগ করো <small style="font-weight:600;color:var(--sub);">(অফলাইন পড়া)</small>'; x.onclick=wkManOpen; hero.parentNode.insertBefore(x,hero.nextSibling); }
+  var mo=new MutationObserver(inject);
+  var t=setInterval(function(){ var b=document.getElementById('pgWeeklyBody'); if(b){ mo.observe(b,{childList:true}); inject(); clearInterval(t); } },600);
 })();
 </script>
 <script>
