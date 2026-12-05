@@ -841,6 +841,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       <button class="dr-item" onclick="drGo('xgMb()',7)"><span class="dr-ico">📓</span><span>ভুল খাতা<small>ভুলগুলো আবার practice</small></span></button>
       <button class="dr-item" onclick="drGo('xgShadow()',7)"><span class="dr-ico">🎧</span><span>Shadowing<small>শুনে সাথে সাথে বলো</small></span></button>
     </div>
+    <button class="dr-item" onclick="drGo('nwOpen()')"><span class="dr-ico">📖</span><span>Netzwerk A1 Kursbuch<small>পাতার 🔊 চেপে অডিও শোনো</small></span></button>
     <button class="dr-item dr-grp" id="drG8" onclick="drToggle(8)" aria-expanded="false"><span class="dr-ico">🎬</span><span style="flex:1;">A1 Sprechen Kurs<small>Video, lock/unlock ও transcript practice</small></span><span class="dr-arr" style="font-size:13px;color:var(--muted);transition:transform .2s;">▼</span></button>
     <div class="dr-sub" id="drS8" style="display:none;margin:0 0 4px 22px;padding-left:10px;border-left:2px solid var(--border);">
       <button class="dr-item" onclick="drGo('xgCourse()',8)"><span class="dr-ico">🎬</span><span>Video কোর্স<small>তালিকা, দেখা ও practice</small></span></button>
@@ -9536,6 +9537,44 @@ try{ xhRender(); }catch(e){ console.error(e); }
   var mo=new MutationObserver(inject);
   var t=setInterval(function(){ var b=document.getElementById('pgWeeklyBody'); if(b){ mo.observe(b,{childList:true}); inject(); clearInterval(t); } },600);
 })();
+</script>
+<script>
+// ── Netzwerk neu A1 Kursbuch reader (chapter files live in ./netzwerk/) ──
+var NW_CH=[{n:1,t:'Kapitel 1',s:'বইয়ের পাতা ১০–১৩',ok:1},{n:2,t:'Kapitel 2',s:'Freunde, Kollegen und ich · পাতা ১৮–২৭',ok:1},{n:3,t:'Kapitel 3 + Plattform 1',s:'In Hamburg · পাতা ২৮–৪৩',ok:1}];
+function nwOpen(){
+  var o=document.getElementById('nwOv');
+  if(!o){
+    var st=document.createElement('style');
+    st.textContent='#nwOv{position:fixed;inset:0;z-index:140;background:var(--bg);display:none;flex-direction:column;}#nwOv.on{display:flex;}'
+     +'#nwTop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0;}'
+     +'#nwTop button{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:8px 13px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;}'
+     +'#nwTop b{font-size:15px;color:var(--text);}#nwBody{flex:1;overflow:auto;padding:14px;}#nwFr{flex:1;border:0;width:100%;display:none;background:#000;}'
+     +'.nw-c{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:11px;cursor:pointer;color:var(--text);font-family:inherit;}'
+     +'.nw-c .i{font-size:26px;}.nw-c b{display:block;font-size:15px;}.nw-c small{color:var(--sub);font-size:12px;font-weight:600;}.nw-c.off{opacity:.5;cursor:default;}';
+    document.head.appendChild(st);
+    o=document.createElement('div');o.id='nwOv';
+    o.innerHTML='<div id="nwTop"><button id="nwBk" type="button">← ফিরে যাও</button><b id="nwTt">📖 Netzwerk neu A1</b></div><div id="nwBody"></div><iframe id="nwFr" title="Kursbuch" allow="autoplay"></iframe>';
+    document.body.appendChild(o);
+    document.getElementById('nwBk').onclick=nwBack;
+  }
+  nwList();o.classList.add('on');
+}
+function nwList(){
+  var b=document.getElementById('nwBody'),f=document.getElementById('nwFr');f.style.display='none';f.src='about:blank';b.style.display='block';
+  document.getElementById('nwTt').textContent='📖 Netzwerk neu A1 · Kursbuch';document.getElementById('nwBk').textContent='✕ বন্ধ';
+  b.innerHTML='<div style="color:var(--sub);font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.5;">অধ্যায় বেছে নাও। পাতায় 🔊 আইকনের ওপর চাপলে সেই ট্র্যাক বাজবে।</div>'
+   +NW_CH.map(function(c,i){return '<button type="button" class="nw-c'+(c.ok?'':' off')+'" '+(c.ok?'onclick="nwChap('+i+')"':'')+'><span class="i">'+(c.ok?'📘':'🔒')+'</span><span><b>'+c.t+'</b><small>'+c.s+(c.ok?'':' · শীঘ্রই')+'</small></span></button>';}).join('');
+}
+function nwChap(i){
+  var c=NW_CH[i],f=document.getElementById('nwFr');
+  document.getElementById('nwBody').style.display='none';f.style.display='block';f.src='netzwerk/Kapitel_'+c.n+'.html';
+  document.getElementById('nwTt').textContent=c.t;document.getElementById('nwBk').textContent='← অধ্যায়';
+}
+function nwBack(){
+  var f=document.getElementById('nwFr');
+  if(f.style.display==='block') nwList(); else { f.src='about:blank'; document.getElementById('nwOv').classList.remove('on'); }
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var o=document.getElementById('nwOv'); if(o&&o.classList.contains('on')) nwBack(); } });
 </script>
 <script>
 // ── Android app (Capacitor) bridge + PWA service worker ──
