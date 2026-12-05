@@ -9553,21 +9553,25 @@ function nwOpen(){
      +'.nw-c .i{font-size:26px;}.nw-c b{display:block;font-size:15px;}.nw-c small{color:var(--sub);font-size:12px;font-weight:600;}.nw-c.off{opacity:.5;cursor:default;}';
     document.head.appendChild(st);
     o=document.createElement('div');o.id='nwOv';
-    o.innerHTML='<div id="nwTop"><button id="nwBk" type="button">← ফিরে যাও</button><b id="nwTt">📖 Netzwerk neu A1</b></div><div id="nwBody"></div><iframe id="nwFr" title="Kursbuch" allow="autoplay"></iframe>';
+    o.innerHTML='<div id="nwTop"><button id="nwBk" type="button">← ফিরে যাও</button><b id="nwTt">📖 Netzwerk neu A1</b></div><div id="nwBody"></div><div id="nwHint" style="display:none;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--sub);flex-shrink:0;line-height:1.5;"></div><iframe id="nwFr" title="Kursbuch" allow="autoplay"></iframe>';
     document.body.appendChild(o);
     document.getElementById('nwBk').onclick=nwBack;
   }
   nwList();o.classList.add('on');
 }
 function nwList(){
-  var b=document.getElementById('nwBody'),f=document.getElementById('nwFr');f.style.display='none';f.src='about:blank';b.style.display='block';
+  var b=document.getElementById('nwBody'),f=document.getElementById('nwFr');f.onload=null;f.style.display='none';document.getElementById('nwHint').style.display='none';f.src='about:blank';b.style.display='block';
   document.getElementById('nwTt').textContent='📖 Netzwerk neu A1 · Kursbuch';document.getElementById('nwBk').textContent='✕ বন্ধ';
   b.innerHTML='<div style="color:var(--sub);font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.5;">অধ্যায় বেছে নাও। পাতায় 🔊 আইকনের ওপর চাপলে সেই ট্র্যাক বাজবে।</div>'
    +NW_CH.map(function(c,i){return '<button type="button" class="nw-c'+(c.ok?'':' off')+'" '+(c.ok?'onclick="nwChap('+i+')"':'')+'><span class="i">'+(c.ok?'📘':'🔒')+'</span><span><b>'+c.t+'</b><small>'+c.s+(c.ok?'':' · শীঘ্রই')+'</small></span></button>';}).join('');
 }
 function nwChap(i){
   var c=NW_CH[i],f=document.getElementById('nwFr');
-  document.getElementById('nwBody').style.display='none';f.style.display='block';f.src='netzwerk/Kapitel_'+c.n+'.html';
+  var h=document.getElementById('nwHint'),u='netzwerk/Kapitel_'+c.n+'.html';
+  document.getElementById('nwBody').style.display='none';f.style.display='block';
+  h.style.display='block';h.innerHTML='⏳ লোড হচ্ছে… ফাইল বড়, একটু সময় লাগতে পারে। ফাঁকা থাকলে <a href="'+u+'" target="_blank" style="color:var(--cyan);">↗ আলাদা ট্যাবে খুলো</a>';
+  f.onload=function(){ if(f.src.indexOf('about:blank')<0) h.style.display='none'; };
+  f.src=u;
   document.getElementById('nwTt').textContent=c.t;document.getElementById('nwBk').textContent='← অধ্যায়';
 }
 function nwBack(){
