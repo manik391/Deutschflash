@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Netzwerk neu A1 · Kapitel 5</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#06071a;--card:#0f1133;--border:#1e2150;--blue:#4361ee;--cyan:#4cc9f0;--gold:#f8c94c;--green:#2dd4a0;--text:#eef0ff;--sub:#9aa0d0;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;overflow:hidden;}
+#top{position:fixed;left:0;right:0;top:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--card);border-bottom:1px solid var(--border);z-index:10;}
+#top .t{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.b{min-width:40px;height:36px;border-radius:11px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;font-weight:800;cursor:pointer;padding:0 10px;font-family:inherit;}
+.b:active{transform:scale(.96);}.b.on{background:var(--blue);border-color:var(--blue);}
+#stage{position:fixed;left:0;right:0;top:52px;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#222;padding-bottom:210px;touch-action:pan-x pan-y pinch-zoom;}
+#pg{position:relative;margin:0 auto;background:#fff;line-height:0;}
+#pg img{width:100%;display:block;user-select:none;-webkit-user-drag:none;}
+.hs{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;}
+@keyframes pl{0%,100%{opacity:.55}50%{opacity:1}}
+#nav{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:6px 8px;z-index:11;box-shadow:0 6px 20px rgba(0,0,0,.5);}
+#nav.low{bottom:calc(14px + env(safe-area-inset-bottom));}
+#pl{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--border);border-radius:18px;padding:10px 12px;z-index:12;display:none;box-shadow:0 8px 26px rgba(0,0,0,.55);}
+#pl.show{display:block;}
+#pl .r1{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+#pl .nm{flex:1;min-width:0;font-weight:800;font-size:14px;}
+#pl .nm small{display:block;color:var(--sub);font-weight:600;font-size:11.5px;margin-top:1px;}
+#bar{height:6px;border-radius:4px;background:var(--border);margin:2px 0 8px;overflow:hidden;cursor:pointer;}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));}
+#pl .r2{display:flex;gap:6px;justify-content:center;}#pl .r2 .b{min-width:0;flex:1;padding:0 4px;}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);padding:8px 14px;border-radius:14px;font-size:13px;font-weight:700;z-index:30;display:none;max-width:90%;text-align:center;}
+</style></head><body>
+<div id="top"><button class="b" id="bPrev">◀</button><div class="t" id="tt"></div><button class="b" id="bNext">▶</button><button class="b" id="zo">−</button><button class="b" id="zi">＋</button></div>
+<div id="stage"><div id="pg"></div></div>
+<div id="pl"><div class="r1"><div class="nm" id="plN"></div><button class="b" id="plX">✕</button></div><div id="bar"><i id="bi"></i></div>
+<div class="r2"><button class="b" id="pPrev">⏮</button><button class="b" id="pBack">↺5</button><button class="b on" id="pPlay" style="flex:1.4;">⏸</button><button class="b" id="pFwd">5↻</button><button class="b" id="pNext">⏭</button><button class="b" id="pSpd">1×</button><button class="b" id="pRep">🔁</button></div></div>
+<div id="toast"></div>
+<audio id="au" preload="auto"></audio>
+<div id="err" style="display:none;position:fixed;left:8px;right:8px;top:60px;z-index:99;background:#7a1020;color:#fff;padding:10px;border-radius:10px;font-size:12px;word-break:break-all;"></div>
+<script>
+window.onerror=function(m,u,l){var e=document.getElementById("err");e.style.display="block";e.textContent="ত্রুটি: "+m+" ("+l+")";};
+var D={"title": "Netzwerk neu A1 · Kapitel 5", "pages": [{"n": 54, "img": "k5_p55.jpg", "hs": [{"l": 6.129, "t": 71.363, "w": 4.032, "h": 1.94, "label": "1.60–66", "tracks": ["1.60", "1.61", "1.62", "1.63", "1.64", "1.65", "1.66"]}, {"l": 6.129, "t": 76.726, "w": 4.032, "h": 1.94, "label": "1.67", "tracks": ["1.67"]}]}, {"n": 55, "img": "k5_p56.jpg", "hs": []}, {"n": 56, "img": "k5_p57.jpg", "hs": [{"l": 6.21, "t": 13.12, "w": 4.032, "h": 1.94, "label": "1.68–71", "tracks": ["1.68", "1.69", "1.70", "1.71"]}, {"l": 6.21, "t": 73.645, "w": 4.032, "h": 1.94, "label": "1.72–76", "tracks": ["1.72", "1.73", "1.74", "1.75", "1.76"]}]}, {"n": 57, "img": "k5_p58.jpg", "hs": [{"l": 6.048, "t": 44.609, "w": 4.032, "h": 1.94, "label": "1.77", "tracks": ["1.77"]}, {"l": 6.452, "t": 82.829, "w": 4.032, "h": 1.94, "label": "1.78", "tracks": ["1.78"]}]}, {"n": 58, "img": "k5_p59.jpg", "hs": []}, {"n": 59, "img": "k5_p60.jpg", "hs": [{"l": 6.048, "t": 73.246, "w": 4.032, "h": 1.94, "label": "1.79", "tracks": ["1.79"]}]}, {"n": 60, "img": "k5_p61.jpg", "hs": [{"l": 6.371, "t": 12.892, "w": 4.032, "h": 1.94, "label": "1.80", "tracks": ["1.80"]}, {"l": 52.016, "t": 35.767, "w": 4.032, "h": 1.94, "label": "1.81", "tracks": ["1.81"]}]}, {"n": 61, "img": "k5_p62.jpg", "hs": [{"l": 5.645, "t": 63.377, "w": 4.032, "h": 1.94, "label": "1.82–85", "tracks": ["1.82", "1.83", "1.84", "1.85"]}]}, {"n": 62, "img": "k5_p63.jpg", "hs": []}, {"n": 63, "img": "k5_p64.jpg", "hs": []}], "audio": {"1.60": "k5_1.60.mp3", "1.61": "k5_1.61.mp3", "1.62": "k5_1.62.mp3", "1.63": "k5_1.63.mp3", "1.64": "k5_1.64.mp3", "1.65": "k5_1.65.mp3", "1.66": "k5_1.66.mp3", "1.67": "k5_1.67.mp3", "1.68": "k5_1.68.mp3", "1.69": "k5_1.69.mp3", "1.70": "k5_1.70.mp3", "1.71": "k5_1.71.mp3", "1.72": "k5_1.72.mp3", "1.73": "k5_1.73.mp3", "1.74": "k5_1.74.mp3", "1.75": "k5_1.75.mp3", "1.76": "k5_1.76.mp3", "1.77": "k5_1.77.mp3", "1.78": "k5_1.78.mp3", "1.79": "k5_1.79.mp3", "1.80": "k5_1.80.mp3", "1.81": "k5_1.81.mp3", "1.82": "k5_1.82.mp3", "1.83": "k5_1.83.mp3", "1.84": "k5_1.84.mp3", "1.85": "k5_1.85.mp3"}};
+var cur=0, zoom=1, au=document.getElementById('au'), q=[], qi=0, rep=false, spds=[1,.8,.65,1.25], si=0, activeHs=null;
+var $=function(i){return document.getElementById(i);};
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._);toast._=setTimeout(function(){t.style.display='none';},2200);}
+function show(i){ cur=Math.max(0,Math.min(D.pages.length-1,i)); var p=D.pages[cur], pg=$('pg'); pg.innerHTML='<img src="'+p.img+'" alt="" onerror="toast(\'পাতার ছবি পাওয়া যায়নি: '+p.img+'\')">';
+  p.hs.forEach(function(h,k){ var b=document.createElement('button'); b.className='hs'+(h.tracks.some(function(t){return D.audio[t];})?'':' na'); b.style.cssText='left:'+h.l+'%;top:'+h.t+'%;width:'+h.w+'%;height:'+h.h+'%;'; b.setAttribute('aria-label','Audio '+h.label); b.dataset.k=k; b.onclick=function(){ play(h,b); }; pg.appendChild(b); });
+  $('tt').innerHTML=D.title+'<small style="display:block;font-weight:600;color:var(--sub);font-size:11px;">পাতা '+p.n+' · '+(cur+1)+'/'+D.pages.length+'</small>';  applyZoom(); $('stage').scrollTop=0; mark(); }
+function applyZoom(){ $('pg').style.width=(zoom*100)+'%'; }
+function mark(){ document.querySelectorAll('.hs').forEach(function(b){ b.classList.toggle('act',activeHs&&D.pages[cur].hs[b.dataset.k]===activeHs); }); }
+function play(h,b){
+  if(activeHs===h&&!au.paused){ au.pause(); return; }
+  if(activeHs===h&&au.paused&&au.src){ au.play(); return; }
+  q=h.tracks.filter(function(t){return D.audio[t];}); if(!q.length){ toast('এই ট্র্যাকের অডিও নেই: '+h.label); return; }
+  activeHs=h; qi=0; load(); mark(); $('pl').classList.add('show'); }
+function load(){ var t=q[qi]; au.src=D.audio[t]; au.playbackRate=spds[si]; au.play().catch(function(){ toast('▶ চালাতে প্লে বাটন চাপুন'); }); $('plN').innerHTML='🔊 '+activeHs.label+'<small>ট্র্যাক '+t+(q.length>1?' · '+(qi+1)+'/'+q.length:'')+'</small>'; }
+au.onended=function(){ if(qi<q.length-1){ qi++; load(); } else if(rep){ qi=0; load(); } else { $('pPlay').textContent='▶'; } };
+au.onplay=function(){ $('pPlay').textContent='⏸'; }; au.onpause=function(){ if(!au.ended) $('pPlay').textContent='▶'; };
+au.ontimeupdate=function(){ $('bi').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'; };
+$('bar').onclick=function(e){ var r=this.getBoundingClientRect(); if(au.duration) au.currentTime=(e.clientX-r.left)/r.width*au.duration; };
+$('pPlay').onclick=function(){ if(au.paused) au.play(); else au.pause(); };
+$('pBack').onclick=function(){ au.currentTime=Math.max(0,au.currentTime-5); }; $('pFwd').onclick=function(){ au.currentTime=Math.min(au.duration||0,au.currentTime+5); };
+$('pPrev').onclick=function(){ if(au.currentTime>2||qi===0){ au.currentTime=0; } else { qi--; load(); } };
+$('pNext').onclick=function(){ if(qi<q.length-1){ qi++; load(); } };
+$('pSpd').onclick=function(){ si=(si+1)%spds.length; au.playbackRate=spds[si]; this.textContent=spds[si]+'×'; };
+$('pRep').onclick=function(){ rep=!rep; this.classList.toggle('on',rep); toast(rep?'🔁 বারবার চলবে':'বারবার বন্ধ'); };
+$('plX').onclick=function(){ au.pause(); activeHs=null; $('pl').classList.remove('show'); mark(); };
+$('bPrev').onclick=function(){ show(cur-1); }; $('bNext').onclick=function(){ show(cur+1); };
+$('zi').onclick=function(){ zoom=Math.min(3,zoom+.25); applyZoom(); }; $('zo').onclick=function(){ zoom=Math.max(.75,zoom-.25); applyZoom(); };
+(function(){ var x0=null,y0=null; var st=$('stage'); st.addEventListener('touchstart',function(e){ if(e.touches.length===1){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; } else x0=null; },{passive:true});
+ st.addEventListener('touchend',function(e){ if(x0===null||zoom>1.01) return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; if(Math.abs(dx)>80&&Math.abs(dy)<50) show(cur+(dx<0?1:-1)); x0=null; },{passive:true}); })();
+show(0);
+</script></body></html>
