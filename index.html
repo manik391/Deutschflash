@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8"/>
+<style id="bootbg">html{background:#3a3af4}</style><script>setTimeout(function(){var e=document.getElementById("bootbg");if(e)e.remove();},4000);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>DeutschFlash</title>
 <meta name="theme-color" content="#06071a"/>
@@ -70,6 +71,74 @@ input,select,textarea,button{font-family:var(--font);}
 .bnav-btn.on .bnav-ico{transform:scale(1.15);}
 .bnav-dot{width:18px;height:3px;border-radius:99px;background:var(--cyan);display:none;}
 .bnav-btn.on .bnav-dot{display:block;}
+
+
+/* BOTTOM NAV v2 */
+.bnav{padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));background:var(--navy);box-shadow:0 -8px 24px rgba(0,0,0,.25);}
+.bnav-btn{gap:2px;padding:2px 0;position:relative;-webkit-tap-highlight-color:transparent;}
+.bnav-ico{width:54px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:0;color:var(--muted);transition:background .25s,color .25s,transform .25s;}
+.bnav-ico svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.bnav-btn.on .bnav-ico{background:rgba(127,140,255,.18);color:#9aa6ff;transform:none;animation:bnPop .35s cubic-bezier(.34,1.56,.64,1);}
+.bnav-btn.on .bnav-lbl{color:#c5cbff;}
+.bnav-lbl{font-size:10.5px;}
+.bnav-dot{display:none !important;}
+@keyframes bnPop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+/* HOME v2 */
+@keyframes hmUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#tabHome.on>*{animation:hmUp .5s both;}
+#tabHome.on>*:nth-child(2){animation-delay:.05s}#tabHome.on>*:nth-child(3){animation-delay:.1s}#tabHome.on>*:nth-child(4){animation-delay:.15s}#tabHome.on>*:nth-child(5){animation-delay:.2s}#tabHome.on>*:nth-child(6){animation-delay:.25s}#tabHome.on>*:nth-child(7){animation-delay:.3s}#tabHome.on>*:nth-child(8){animation-delay:.35s}#tabHome.on>*:nth-child(n+9){animation-delay:.4s}
+.hm-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 18px;margin:14px 0 14px;background:linear-gradient(135deg,#2c3f9e 0%,#4a48c4 55%,#7a5bd0 100%);color:#fff;cursor:pointer;box-shadow:0 14px 32px rgba(67,72,196,.35);-webkit-tap-highlight-color:transparent;transition:transform .15s;}
+.hm-hero:active{transform:scale(.985);}
+.hm-hero:before{content:'';position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09);}
+.hm-hero:after{content:'';position:absolute;left:-30px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.06);}
+.hm-chip{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:900;letter-spacing:1.6px;opacity:.9;position:relative;z-index:1;}
+.hm-tag{position:absolute;right:16px;top:16px;background:rgba(255,255,255,.16);border-radius:9px;padding:3px 9px;font-size:10px;font-weight:800;z-index:1;}
+.hm-ht{font-size:23px;font-weight:900;line-height:1.2;margin-top:12px;position:relative;z-index:1;}
+.hm-hb{font-size:12.5px;opacity:.85;margin-top:8px;position:relative;z-index:1;max-width:80%;}
+.hm-go{position:absolute;right:16px;bottom:16px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);color:#3a3fb0;display:flex;align-items:center;justify-content:center;z-index:1;box-shadow:0 6px 16px rgba(0,0,0,.25);}
+.hm-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.hm-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.hm-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;text-align:left;color:var(--text);cursor:pointer;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .2s;}
+.hm-card:active{transform:scale(.97);border-color:var(--blue);}
+.hm-ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;}
+.hm-ct{font-size:14px;font-weight:800;}
+.hm-cs{font-size:11px;color:var(--sub);margin-top:3px;}
+.hm-ar{position:absolute;right:12px;top:12px;width:22px;height:22px;color:var(--muted);}
+.hm-ar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+#reminderBanner{background:linear-gradient(135deg,#232a6e,#3a3398)!important;border:1px solid #7f8cff44!important;border-radius:22px!important;box-shadow:0 10px 26px rgba(30,30,110,.3);margin-top:0!important;}
+#tabHome>div[style*="grid-template-columns:1fr 1fr 1fr"]>div{border-radius:18px!important;background:var(--card)!important;}
+#difficultReviewCard,#dueReviewCard{border-radius:20px!important;}
+#tabHome .sec{font-size:15px;font-weight:900;letter-spacing:0;margin:6px 0 10px;}
+
+
+/* INNER PAGES v2 */
+.ph{padding:18px 17px 2px;display:none;}
+.ph.on{display:block;animation:hmUp .45s both;}
+.ph-eb{font-size:9.5px;font-weight:900;letter-spacing:2.2px;color:var(--muted);}
+.ph-t{font-size:25px;font-weight:900;margin-top:6px;color:var(--text);line-height:1.15;}
+.ph-s{font-size:12.5px;color:var(--sub);margin-top:6px;}
+.ph-bar{width:34px;height:3px;border-radius:3px;background:linear-gradient(90deg,#4361ee,#7c5cfc);margin-top:12px;}
+.tab-content.on:not(#tabHome)>*{animation:hmUp .45s both;}
+.tab-content.on:not(#tabHome)>*:nth-child(2){animation-delay:.05s}.tab-content.on:not(#tabHome)>*:nth-child(3){animation-delay:.1s}.tab-content.on:not(#tabHome)>*:nth-child(4){animation-delay:.15s}.tab-content.on:not(#tabHome)>*:nth-child(n+5){animation-delay:.2s}
+.deck-card{border-radius:22px;padding:16px;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 88%,#4361ee));box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .15s,border-color .2s;}
+.deck-card:active{transform:scale(.985);background:var(--card);border-color:var(--blue);}
+.d-ebox{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+.btn{border-radius:14px;font-weight:800;letter-spacing:.1px;transition:transform .12s,opacity .18s;}
+.btn:active{transform:scale(.97);}
+.btn-blue{background:linear-gradient(135deg,#4361ee,#6a4fe0);box-shadow:0 6px 14px rgba(67,97,238,.3);}
+.btn-green{background:linear-gradient(135deg,#2dd4a0,#1fb98a);box-shadow:0 6px 14px rgba(45,212,160,.25);}
+.btn-gold{border-radius:14px;}
+.seg-wrap{border-radius:18px;padding:5px;}
+.seg{border-radius:14px;transition:background .25s,color .25s;}
+.seg.on{box-shadow:0 6px 14px rgba(90,80,230,.35);}
+.form-inp,.form-sel{border-radius:14px;}
+.sp-card{border-radius:22px;}
+.modal-sheet{border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.4);}
+.inner-page-bar{padding:12px 14px;gap:10px;}
+.back-btn{width:38px;height:38px;border-radius:13px;background:rgba(127,140,255,.14);color:var(--text);font-size:20px;display:flex;align-items:center;justify-content:center;padding:0;}
+.back-btn:active{background:rgba(127,140,255,.3);}
+.ipb-title{font-size:16px;font-weight:900;}
+.empty-box{border:1.5px dashed var(--borderL);border-radius:22px;margin-top:14px;}
 
 /* TABS */
 .tab-content{display:none;padding:0 15px 100px;}
@@ -400,8 +469,19 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 
   <div id="mainContent" style="flex:1;overflow-y:auto;">
     <!-- HOME -->
+    <div class="ph" id="pgHead"><div class="ph-eb" id="phEb"></div><div class="ph-t" id="phT"></div><div class="ph-s" id="phS"></div><div class="ph-bar"></div></div>
     <div class="tab-content on" id="tabHome">
       <div id="xsContinue"></div>
+      <div class="hm-hero" onclick="switchTab('mycard')">
+        <div class="hm-chip">⚡ YOUR NEXT SMALL STEP</div><div class="hm-tag">Practice</div>
+        <div class="hm-ht">Words today.<br>Conversations tomorrow.</div>
+        <div class="hm-hb">নতুন শব্দে নতুন আত্মবিশ্বাস। আজকের practice শুরু করো।</div>
+        <div class="hm-go"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+      </div>
+      <div class="hm-act">
+        <div class="hm-card" onclick="switchTab('library')"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#4361ee22;">📂</div><div class="hm-ct">Library</div><div class="hm-cs">Deck ও শব্দ ভাণ্ডার</div></div>
+        <div class="hm-card" onclick="switchTab('progress')"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#2dd4a022;">📈</div><div class="hm-ct">Progress</div><div class="hm-cs">তোমার অগ্রগতি</div></div>
+      </div>
       <!-- Reminder Banner -->
       <div id="reminderBanner" style="background:linear-gradient(135deg,#1a0a50,#0e0c40);border:1.5px solid #7c5cfc55;border-radius:20px;padding:18px;margin:17px 0 14px;position:relative;overflow:hidden;">
         <div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:#7c5cfc18;border-radius:50%;"></div>
@@ -584,10 +664,10 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   </div>
 
   <div class="bnav">
-    <button class="bnav-btn on" id="bn-home" onclick="switchTab('home')"><span class="bnav-ico">🏠</span><span class="bnav-lbl">Home</span><div class="bnav-dot"></div></button>
-    <button class="bnav-btn" id="bn-mycard" onclick="switchTab('mycard')"><span class="bnav-ico">🗂️</span><span class="bnav-lbl">My Card</span><div class="bnav-dot"></div></button>
-    <button class="bnav-btn" id="bn-library" onclick="switchTab('library')"><span class="bnav-ico">📂</span><span class="bnav-lbl">Library</span><div class="bnav-dot"></div></button>
-    <button class="bnav-btn" id="bn-progress" onclick="switchTab('progress')"><span class="bnav-ico">📈</span><span class="bnav-lbl">Progress</span><div class="bnav-dot"></div></button>
+    <button class="bnav-btn on" id="bn-home" onclick="switchTab('home')"><span class="bnav-ico"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span class="bnav-lbl">Home</span><div class="bnav-dot"></div></button>
+    <button class="bnav-btn" id="bn-mycard" onclick="switchTab('mycard')"><span class="bnav-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="14" height="12" rx="2.5"/><path d="M7 3.5h11.5A2.5 2.5 0 0121 6v9"/><path d="M7 11h7M7 14h4"/></svg></span><span class="bnav-lbl">My Card</span><div class="bnav-dot"></div></button>
+    <button class="bnav-btn" id="bn-library" onclick="switchTab('library')"><span class="bnav-ico"><svg viewBox="0 0 24 24"><path d="M3.5 6.5A2.5 2.5 0 016 4h4.5l2 2.5H18A2.5 2.5 0 0120.5 9v8.5A2.5 2.5 0 0118 20H6a2.5 2.5 0 01-2.5-2.5z"/></svg></span><span class="bnav-lbl">Library</span><div class="bnav-dot"></div></button>
+    <button class="bnav-btn" id="bn-progress" onclick="switchTab('progress')"><span class="bnav-ico"><svg viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M5.5 15l4-4.5 3.5 3L19 7"/><path d="M15 7h4v4"/></svg></span><span class="bnav-lbl">Progress</span><div class="bnav-dot"></div></button>
   </div>
 </div>
 
@@ -701,6 +781,12 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="slFlashRev()">⇄ উল্টাও</button>
     </div>
   </div>
+</div>
+
+<!-- STUDY TRACKER (4 ghonta plan, 7-20 Dec) -->
+<div id="pgStudy" class="page">
+  <div class="inner-page-bar"><button class="back-btn" onclick="showPage('pgApp')">←</button><span class="ipb-title">📆 ৪ ঘণ্টার স্টাডি ট্র্যাকার</span></div>
+  <div id="stBody" style="padding:14px 16px 90px;"></div>
 </div>
 
 <div id="pgPdfPreview" class="page">
@@ -841,6 +927,8 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       <button class="dr-item" onclick="drGo('xgMb()',7)"><span class="dr-ico">📓</span><span>ভুল খাতা<small>ভুলগুলো আবার practice</small></span></button>
       <button class="dr-item" onclick="drGo('xgShadow()',7)"><span class="dr-ico">🎧</span><span>Shadowing<small>শুনে সাথে সাথে বলো</small></span></button>
     </div>
+    <button class="dr-item" onclick="drGo('stOpen()')"><span class="dr-ico">📆</span><span>৪ ঘণ্টার স্টাডি ট্র্যাকার<small>৭–২০ ডিসেম্বর, টিক দাও ও PDF নাও</small></span></button>
+    <button class="dr-item" onclick="drGo('grOpen()')"><span class="dr-ico">🔁</span><span>Glossar Repeat<small>Kapitel অনুযায়ী শব্দ + বাক্য বারবার শোনো</small></span></button>
     <button class="dr-item" onclick="drGo('nwOpen()')"><span class="dr-ico">📖</span><span>Netzwerk A1 Kursbuch<small>পাতার 🔊 চেপে অডিও শোনো</small></span></button>
     <button class="dr-item dr-grp" id="drG8" onclick="drToggle(8)" aria-expanded="false"><span class="dr-ico">🎬</span><span style="flex:1;">A1 Sprechen Kurs<small>Video, lock/unlock ও transcript practice</small></span><span class="dr-arr" style="font-size:13px;color:var(--muted);transition:transform .2s;">▼</span></button>
     <div class="dr-sub" id="drS8" style="display:none;margin:0 0 4px 22px;padding-left:10px;border-left:2px solid var(--border);">
@@ -9525,6 +9613,152 @@ try{ xhRender(); }catch(e){ console.error(e); }
 })();
 </script>
 <script>
+// ── Inner pages v2: page headers ──
+(function(){
+  var H={mycard:['YOUR CARDS','Cards worth knowing.','তোমার কার্ড, তোমার গতিতে।'],
+         create:['CREATE','Make it yours.','নিজের শব্দ, নিজের কার্ড যোগ করো।'],
+         library:['YOUR LEARNING LIBRARY','A little more fluent.','Deck ও শব্দ ভাণ্ডার · এক জায়গায়।']};
+  function set(t){ var el=document.getElementById('pgHead'); if(!el) return; var h=H[t]; if(!h){ el.classList.remove('on'); return; }
+    el.classList.remove('on'); void el.offsetWidth;
+    document.getElementById('phEb').textContent=h[0]; document.getElementById('phT').textContent=h[1]; document.getElementById('phS').textContent=h[2]; el.classList.add('on'); }
+  var _st=window.switchTab; if(typeof _st==='function'){ window.switchTab=function(t){ var r=_st.apply(this,arguments); try{ set(t); }catch(_){} return r; }; }
+})();
+</script>
+<script>
+// ── Glossar Repeat: Kapitel অনুযায়ী শব্দ + বাংলা + বাক্য, ভয়েসে N বার রিপিট ──
+(function(){
+  var CATS=['Alle','Nomen','Verben','Adjektive','Präpositionen','Andere Wörter','Redemittel'];
+  var S={k:1,cat:'Alle',n:3,gap:1,mode:'seq',bn:true,sent:true,sbn:false,q:'',playing:false,tok:0,idx:-1,rows:[],data:null};
+  try{ var sv=JSON.parse(localStorage.getItem('df_gr')||'null'); if(sv){ ['n','gap','mode','bn','sent','sbn','k'].forEach(function(x){ if(sv[x]!==undefined) S[x]=sv[x]; }); } }catch(e){}
+  function save(){ try{ localStorage.setItem('df_gr',JSON.stringify({n:S.n,gap:S.gap,mode:S.mode,bn:S.bn,sent:S.sent,sbn:S.sbn,k:S.k})); }catch(e){} }
+  function esc2(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function load(){ if(S.data) return S.data; try{ S.data=JSON.parse(document.getElementById('netzwerkData').textContent); }catch(e){ S.data={}; } return S.data; }
+  function rowsFor(){
+    var d=(load()[String(S.k)])||{}, out=[], q=S.q.trim().toLowerCase();
+    Object.keys(d).forEach(function(c){ if(S.cat!=='Alle'&&S.cat!==c) return; d[c].forEach(function(r){ out.push({de:r[0],bn:r[1],en:r[2],sd:r[3],sb:r[4],c:c}); }); });
+    if(q) out=out.filter(function(r){ return (r.de+' '+r.bn+' '+(r.en||'')).toLowerCase().indexOf(q)>=0; });
+    return out;
+  }
+  function css(){
+    if(document.getElementById('grCss')) return; var st=document.createElement('style'); st.id='grCss';
+    st.textContent='#grOv{position:fixed;inset:0;z-index:141;background:var(--bg);display:none;flex-direction:column;}#grOv.on{display:flex;}'
+    +'#grTop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0;}'
+    +'#grTop .bk{width:38px;height:38px;border-radius:13px;background:rgba(127,140,255,.14);border:0;color:var(--text);font-size:18px;cursor:pointer;}'
+    +'#grTop b{font-size:16px;font-weight:900;color:var(--text);flex:1;}'
+    +'#grBody{flex:1;overflow:auto;padding:12px 14px 150px;-webkit-overflow-scrolling:touch;}'
+    +'.gr-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;}.gr-chips::-webkit-scrollbar{display:none;}'
+    +'.gr-chip{flex:0 0 auto;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--border);color:var(--sub);font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;}'
+    +'.gr-chip.on{background:linear-gradient(135deg,#4361ee,#7c5cfc);color:#fff;border-color:transparent;box-shadow:0 5px 12px rgba(90,80,230,.3);}'
+    +'.gr-set{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;margin:6px 0 12px;}'
+    +'.gr-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;}.gr-r+.gr-r{border-top:1px solid var(--border);}'
+    +'.gr-r label{font-size:13px;font-weight:800;color:var(--text);}.gr-r small{display:block;font-size:11px;font-weight:600;color:var(--sub);}'
+    +'.gr-st{display:flex;align-items:center;gap:6px;}.gr-st button{width:36px;height:36px;border-radius:12px;border:1px solid var(--borderL);background:var(--navy);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;}'
+    +'.gr-st input{width:54px;height:36px;text-align:center;border-radius:12px;border:1.5px solid var(--borderL);background:var(--navy);color:var(--text);font-size:16px;font-weight:900;outline:none;}'
+    +'.gr-seg{display:flex;gap:4px;background:var(--navy);border-radius:12px;padding:3px;}.gr-seg button{border:0;background:none;color:var(--sub);font-weight:800;font-size:12px;padding:8px 11px;border-radius:9px;cursor:pointer;font-family:inherit;}.gr-seg button.on{background:#4361ee;color:#fff;}'
+    +'.gr-tg{width:46px;height:27px;border-radius:99px;background:var(--borderL);position:relative;border:0;cursor:pointer;flex-shrink:0;transition:background .2s;}.gr-tg:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s;}.gr-tg.on{background:#2dd4a0;}.gr-tg.on:after{transform:translateX(19px);}'
+    +'.gr-srch{width:100%;background:var(--card);border:1.5px solid var(--borderL);border-radius:14px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;margin-bottom:10px;font-family:inherit;}'
+    +'.gr-w{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:13px;margin-bottom:9px;transition:border-color .2s,box-shadow .2s;}'
+    +'.gr-w.on{border-color:#7c5cfc;box-shadow:0 0 0 2px #7c5cfc55,0 8px 20px rgba(90,80,230,.25);}'
+    +'.gr-w .t{flex:1;min-width:0;}.gr-de{font-size:16px;font-weight:900;color:var(--text);}.gr-bn{font-size:14px;color:var(--green);font-weight:700;margin-top:2px;}'
+    +'.gr-sd{font-size:13px;color:var(--text);margin-top:7px;opacity:.92;}.gr-sb{font-size:12.5px;color:var(--sub);margin-top:2px;}.gr-cat{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.8px;margin-top:6px;}'
+    +'.gr-pl{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#4361ee,#7c5cfc);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0;box-shadow:0 5px 12px rgba(90,80,230,.35);}'
+    +'#grBar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--navy);border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,.3);}'
+    +'#grNow{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;}'
+    +'#grBar .row{display:flex;gap:9px;align-items:center;}#grBar .row button{height:48px;border-radius:15px;border:0;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;}'
+    +'#grMain{flex:1;background:linear-gradient(135deg,#2dd4a0,#1fb98a);color:#0a1f18;box-shadow:0 6px 14px rgba(45,212,160,.28);}#grMain.stop{background:linear-gradient(135deg,#f25c7a,#d6334a);color:#fff;box-shadow:0 6px 14px rgba(242,92,122,.28);}'
+    +'#grPv,#grNx{width:52px;background:var(--card);color:var(--text);border:1px solid var(--borderL)!important;}';
+    document.head.appendChild(st);
+  }
+  function build(){
+    var o=document.getElementById('grOv'); if(o) return o; css();
+    o=document.createElement('div'); o.id='grOv';
+    o.innerHTML='<div id="grTop"><button class="bk" type="button" id="grBk">←</button><b>🔁 Glossar Repeat</b></div><div id="grBody"></div>'
+      +'<div id="grBar"><div id="grNow"></div><div class="row"><button type="button" id="grPv" aria-label="আগের">⏮</button><button type="button" id="grMain">▶ Kapitel চালাও</button><button type="button" id="grNx" aria-label="পরের">⏭</button></div></div>';
+    document.body.appendChild(o);
+    document.getElementById('grBk').onclick=function(){ stop(); o.classList.remove('on'); };
+    document.getElementById('grMain').onclick=function(){ if(S.playing) stop(); else play(Math.max(0,S.idx<0?0:S.idx)); };
+    document.getElementById('grPv').onclick=function(){ var i=Math.max(0,(S.idx<0?0:S.idx)-1); if(S.playing) play(i,true); else mark(i); };
+    document.getElementById('grNx').onclick=function(){ var i=Math.min(S.rows.length-1,(S.idx<0?0:S.idx)+1); if(S.playing) play(i,true); else mark(i); };
+    return o;
+  }
+  function tg(id,on){ return '<button type="button" class="gr-tg'+(on?' on':'')+'" data-t="'+id+'" aria-label="'+id+'"></button>'; }
+  function render(){
+    S.rows=rowsFor(); var b=document.getElementById('grBody'); var h='';
+    h+='<div class="gr-chips">'+Array.apply(null,{length:12}).map(function(_,i){ return '<button type="button" class="gr-chip'+(S.k===i+1?' on':'')+'" data-k="'+(i+1)+'">Kapitel '+(i+1)+'</button>'; }).join('')+'</div>';
+    h+='<div class="gr-chips">'+CATS.map(function(c){ return '<button type="button" class="gr-chip'+(S.cat===c?' on':'')+'" data-c="'+c+'">'+c+'</button>'; }).join('')+'</div>';
+    h+='<div class="gr-set">'
+      +'<div class="gr-r"><div><label>🔁 কতবার রিপিট</label><small>১ থেকে ৯৯</small></div><div class="gr-st"><button type="button" data-n="-1">−</button><input id="grN" type="number" inputmode="numeric" min="1" max="99" value="'+S.n+'"/><button type="button" data-n="1">+</button></div></div>'
+      +'<div class="gr-r"><div><label>⏱ দুই বারের মাঝে বিরতি</label><small>সেকেন্ড</small></div><div class="gr-st"><button type="button" data-g="-1">−</button><input id="grG" type="number" inputmode="numeric" min="0" max="10" value="'+S.gap+'"/><button type="button" data-g="1">+</button></div></div>'
+      +'<div class="gr-r"><div><label>🎛 রিপিটের ধরন</label><small id="grModeHint">'+(S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার')+'</small></div><div class="gr-seg"><button type="button" data-m="seq" class="'+(S.mode==='seq'?'on':'')+'">আলাদা</button><button type="button" data-m="set" class="'+(S.mode==='set'?'on':'')+'">পুরো সেট</button></div></div>'
+      +'<div class="gr-r"><label>বাংলা অর্থ বলো</label>'+tg('bn',S.bn)+'</div>'
+      +'<div class="gr-r"><label>বাক্য (Deutsch) বলো</label>'+tg('sent',S.sent)+'</div>'
+      +'<div class="gr-r"><label>বাক্যের বাংলা বলো</label>'+tg('sbn',S.sbn)+'</div></div>';
+    h+='<input class="gr-srch" id="grQ" placeholder="🔍 এই Kapitel-এ খোঁজো..." value="'+esc2(S.q)+'"/>';
+    h+='<div style="font-size:12px;color:var(--sub);font-weight:700;margin:2px 2px 10px;">'+S.rows.length+'টি শব্দ · Kapitel '+S.k+(S.cat!=='Alle'?' · '+S.cat:'')+'</div>';
+    h+=S.rows.map(function(r,i){ return '<div class="gr-w" id="grW'+i+'"><button type="button" class="gr-pl" data-p="'+i+'" aria-label="শোনো">🔊</button><div class="t"><div class="gr-de">'+esc2(r.de)+'</div><div class="gr-bn">'+esc2(r.bn)+'</div>'+(r.sd?'<div class="gr-sd">'+esc2(r.sd)+'</div>':'')+(r.sb?'<div class="gr-sb">'+esc2(r.sb)+'</div>':'')+'<div class="gr-cat">'+esc2(r.c.toUpperCase())+'</div></div></div>'; }).join('')
+       ||'<div style="text-align:center;color:var(--muted);padding:40px 10px;">কোনো শব্দ নেই।</div>';
+    b.innerHTML=h; wire(b); upBar();
+  }
+  function wire(b){
+    b.onclick=function(e){
+      var t=e.target.closest('button'); if(!t) return;
+      if(t.dataset.k){ stop(); S.k=+t.dataset.k; S.idx=-1; save(); render(); }
+      else if(t.dataset.c){ stop(); S.cat=t.dataset.c; S.idx=-1; render(); }
+      else if(t.dataset.n){ S.n=Math.max(1,Math.min(99,S.n+(+t.dataset.n))); document.getElementById('grN').value=S.n; save(); }
+      else if(t.dataset.g){ S.gap=Math.max(0,Math.min(10,S.gap+(+t.dataset.g))); document.getElementById('grG').value=S.gap; save(); }
+      else if(t.dataset.m){ S.mode=t.dataset.m; save(); b.querySelectorAll('[data-m]').forEach(function(x){ x.classList.toggle('on',x.dataset.m===S.mode); }); document.getElementById('grModeHint').textContent=S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার'; }
+      else if(t.dataset.t){ S[t.dataset.t]=!S[t.dataset.t]; t.classList.toggle('on',S[t.dataset.t]); save(); }
+      else if(t.dataset.p!==undefined){ playOne(+t.dataset.p); }
+    };
+    var n=document.getElementById('grN'); n.onchange=n.oninput=function(){ var v=parseInt(n.value,10); if(!isNaN(v)){ S.n=Math.max(1,Math.min(99,v)); save(); } };
+    var g=document.getElementById('grG'); g.onchange=g.oninput=function(){ var v=parseInt(g.value,10); if(!isNaN(v)){ S.gap=Math.max(0,Math.min(10,v)); save(); } };
+    var q=document.getElementById('grQ'); q.oninput=function(){ S.q=q.value; stop(); var pos=q.selectionStart; render(); var nq=document.getElementById('grQ'); nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch(_){} };
+  }
+  // steps for one row
+  function steps(r){
+    var w=[{t:r.de,l:'de-DE'}]; if(S.bn&&r.bn) w.push({t:r.bn,l:'bn-BD'});
+    var sn=[]; if(S.sent&&r.sd) sn.push({t:r.sd,l:'de-DE'}); if(S.sbn&&S.sent&&r.sb) sn.push({t:r.sb,l:'bn-BD'});
+    var out=[],i;
+    if(S.mode==='set'){ var one=w.concat(sn); for(i=0;i<S.n;i++) out=out.concat(one); }
+    else { for(i=0;i<S.n;i++) out=out.concat(w); for(i=0;i<S.n;i++) out=out.concat(sn); }
+    return out;
+  }
+  function upBar(){
+    var m=document.getElementById('grMain'); if(!m) return;
+    m.textContent=S.playing?'⏹ থামাও':'▶ Kapitel '+S.k+' চালাও'; m.classList.toggle('stop',S.playing);
+    var nw=document.getElementById('grNow'); if(nw&&!S.playing&&S.idx<0) nw.textContent='🔊 কোনো শব্দের 🔊 চাপো, অথবা পুরো Kapitel চালাও';
+  }
+  function mark(i){
+    S.idx=i; document.querySelectorAll('.gr-w.on').forEach(function(x){ x.classList.remove('on'); });
+    var el=document.getElementById('grW'+i); if(el){ el.classList.add('on'); try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} }
+    var r=S.rows[i], nw=document.getElementById('grNow'); if(nw&&r) nw.textContent=(i+1)+'/'+S.rows.length+' · '+r.de+' — '+r.bn;
+  }
+  function stop(){ S.tok++; S.playing=false; try{ window.speechSynthesis.cancel(); }catch(e){} upBar(); }
+  function run(list,tok,done){
+    var i=0;
+    (function next(){
+      if(tok!==S.tok) return;
+      if(i>=list.length){ done&&done(); return; }
+      var st=list[i++], called=false;
+      var fin=function(){ if(called) return; called=true; if(tok!==S.tok) return; setTimeout(next, S.gap*1000); };
+      var guard=setTimeout(fin, 15000);   // safety if TTS never fires onend
+      speak(st.t, st.l, function(){ clearTimeout(guard); fin(); });
+    })();
+  }
+  function playOne(i){ stop(); var r=S.rows[i]; if(!r) return; var tok=++S.tok; S.playing=true; mark(i); upBar(); run(steps(r),tok,function(){ if(tok===S.tok){ S.playing=false; upBar(); } }); }
+  function play(i,restart){
+    if(!S.rows.length) return; stop(); var tok=++S.tok; S.playing=true; upBar();
+    (function nextRow(j){
+      if(tok!==S.tok) return;
+      if(j>=S.rows.length){ S.playing=false; S.idx=-1; upBar(); var nw=document.getElementById('grNow'); if(nw) nw.textContent='✅ Kapitel '+S.k+' শেষ'; return; }
+      mark(j); run(steps(S.rows[j]),tok,function(){ setTimeout(function(){ nextRow(j+1); }, 400); });
+    })(i);
+  }
+  window.grOpen=function(){ var o=build(); S.idx=-1; render(); o.classList.add('on'); };
+  window.grState=S;
+})();
+</script>
+<script>
 // ── মার্ক / আঁকার টুল: কলম, হাইলাইটার, বক্স, বৃত্ত, তীর, রং, রাবার, আনডু ──
 (function(){
   var ms=1,bx=null,by=null,cv,bar,ctx,shapes=[],cur=null,tool='pen',col='#ff3b30',sz=1,pass=false,SZ=[3,6,11],COLS=['#ff3b30','#ffd60a','#30d158','#0a84ff','#ffffff','#000000'];
@@ -9796,6 +10030,147 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var o=doc
       }catch(e){ try{ AP.exitApp(); }catch(x){} }
     });
   }
+})();
+</script>
+<style>
+.st-bar{height:10px;background:var(--border);border-radius:6px;overflow:hidden;flex:1;}
+.st-bar>i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .3s;}
+.st-strip{display:flex;gap:6px;overflow-x:auto;padding:12px 0 6px;}
+.st-day{flex:0 0 auto;min-width:54px;background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:11px;padding:6px 8px;text-align:center;cursor:pointer;font-family:inherit;}
+.st-day small{display:block;font-size:10px;color:var(--sub);}
+.st-day b{font-size:16px;}
+.st-day.sel{border-color:var(--cyan);background:rgba(76,201,240,.12);}
+.st-day.done{border-color:var(--green);}
+.st-day.done b::after{content:" ✓";color:var(--green);font-size:12px;}
+.st-day.today small{color:var(--gold);font-weight:800;}
+.st-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-top:8px;}
+.st-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0;}
+.st-meta div{background:var(--bg);border-radius:10px;padding:7px 10px;min-width:0;}
+.st-meta span{display:block;font-size:10px;color:var(--sub);letter-spacing:.5px;}
+.st-meta b{font-size:13px;overflow-wrap:anywhere;}
+.st-task{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:12px;padding:10px;margin-top:8px;cursor:pointer;font-family:inherit;}
+.st-task.on{border-color:var(--green);background:rgba(45,212,160,.12);}
+.st-task.brk{border-style:dashed;cursor:default;opacity:.75;}
+.st-chk{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--borderL);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;margin-top:1px;}
+.st-task.on .st-chk{background:var(--green);border-color:var(--green);}
+.st-t{flex:0 0 66px;font-size:11px;color:var(--sub);line-height:1.3;}
+.st-t b{display:block;color:var(--text);font-size:12px;}
+.st-n{font-weight:800;font-size:14px;}
+.st-task.on .st-n{text-decoration:line-through;opacity:.8;}
+.st-d{font-size:12px;color:var(--sub);margin-top:2px;}
+.st-ta{width:100%;min-height:90px;background:var(--bg);color:var(--text);border:1.5px solid var(--border);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;resize:vertical;box-sizing:border-box;}
+</style>
+<script>
+(function(){
+  var K='df_s4h';
+  var GRAM=["২. Verbkonjugation (Präsens)","১. Personalpronomen + ৩. sein & haben","৪. Artikel","৫. Akkusativ","৬. Dativ Basics","৭. Possessivartikel","৮. Modalverben","৯. Trennbare Verben","১০. Präpositionen","১১. Imperativ","১২. Perfekt","১৩. Zeit, Datum & Uhrzeit"];
+  var SPEZ=["Sprechen: নিজের পরিচয় দাও","Schreiben: ৫ লাইনে পরিচয়","Sprechen: জিনিসের নাম (der/die/das)","Schreiben: ছোট E-Mail","Sprechen: প্রশ্ন ও উত্তর","Schreiben: পরিবারের বর্ণনা","Sprechen: কী পারো, কী চাও","Schreiben: দৈনিক রুটিন","Sprechen: জায়গা ও রাস্তা বলা","Schreiben: Einladung","Sprechen: গতকাল কী করেছি","Schreiben: Termin / সময় ঠিক করা"];
+  var BNS="০১২৩৪৫৬৭৮৯";
+  function bn(n){ return String(n).replace(/\d/g,function(d){return BNS[d];}); }
+  function hm(m){ return bn(Math.floor(m/60))+':'+bn(('0'+(m%60)).slice(-2)); }
+  function E(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function blocks(d){
+    if(d<12){ var k=d+1;
+      return {meta:[['Kapitel','Kapitel '+k],['Grammatik',GRAM[d]],['Spezial',SPEZ[d]]],items:[
+        ['Buch solve',60,'Kapitel '+k+' এর Übungen, Lesen, Schreiben'],
+        ['Vocabulary Project',40,'Kapitel '+k+' এর Vocabulary Project solve'],
+        ['Glossar',30,'Kapitel '+k+' এর Glossar revision, ভুল শব্দ আলাদা লিস্টে'],
+        ['বিরতি',10,'পানি খাও, ফোন নয়',1],
+        ['Grammatik',40,GRAM[d]+': নিয়ম, টেবিল, ৫টি নিজের বাক্য'],
+        ['Hören',30,'Kapitel '+k+' এর অডিও: একবার না দেখে, একবার লিখে, তারপর মেলাও'],
+        ['Spezial',30,SPEZ[d]]]};
+    }
+    if(d==12) return {meta:[['দিন','Full Mock Day'],['লক্ষ্য','পরীক্ষার মতো সময় ধরে'],['শেষে','Weak Points লিস্ট']],items:[
+      ['Lesen mock',40,'সময় ধরে'],['Hören mock',35,'অডিও পরীক্ষার নিয়মে'],['বিরতি',10,'',1],
+      ['Grammatik mock',45,'সব ১৩ টপিক মিলিয়ে'],['Schreiben mock',40,'E-Mail / Formular'],['বিরতি',10,'',1],
+      ['Sprechen mock',20,'ফোনে রেকর্ড করে শোনো'],['Weak Points লিস্ট',40,'ভুল মিলিয়ে দুর্বল অংশের লিস্ট বানাও']]};
+    return {meta:[['দিন','Weak Points Day'],['লক্ষ্য','দুর্বল অংশ ঠিক করা'],['নিয়ম','নতুন কিছু শুরু নয়']],items:[
+      ['Vokabel + Glossar',60,'ভুল শব্দের লিস্ট থেকে'],['Grammatik',60,'দুর্বল টপিকগুলো আবার'],['Hören',30,'যেসব জায়গায় ভুল হয়েছিল'],
+      ['বিরতি',10,'',1],['Sprechen',40,'পরিচয়, রুটিন, সময় ও তারিখ জোরে বলো'],['হালকা revision',40,'পুরো সিলেবাস একবার চোখ বুলাও']]};
+  }
+  var DAYS=[];
+  for(var i=0;i<14;i++){ var b=blocks(i), t=0;
+    var it=b.items.map(function(x,j){ var o={name:x[0],min:x[1],desc:x[2],brk:!!x[3],start:t,idx:j}; t+=x[1]; return o; });
+    DAYS.push({n:i,date:7+i,meta:b.meta,items:it,total:t}); }
+
+  var S=loadLS(K,null); if(!S||typeof S!=='object') S={}; if(!S.c) S.c={}; if(typeof S.weak!=='string') S.weak='';
+  function save(){ saveLS(K,S); }
+  function key(d,j){ return 'd'+d+'_'+j; }
+  function tasks(d){ return DAYS[d].items.filter(function(x){return !x.brk;}); }
+  function doneN(d){ return tasks(d).filter(function(x){return S.c[key(d,x.idx)];}).length; }
+  function dayDone(d){ return doneN(d)===tasks(d).length; }
+  function todayIdx(){ var n=new Date(); return (n.getFullYear()==2026&&n.getMonth()==11&&n.getDate()>=7&&n.getDate()<=20)?n.getDate()-7:-1; }
+  var TI=todayIdx(), sel=TI>=0?TI:0, armed=false;
+
+  function render(){
+    var box=document.getElementById('stBody'); if(!box) return;
+    var tot=0,dn=0,dd=0;
+    DAYS.forEach(function(d){ tot+=tasks(d.n).length; dn+=doneN(d.n); if(dayDone(d.n)) dd++; });
+    var pct=Math.round(dn/tot*100);
+    var h='<div style="font-size:12px;color:var(--sub);">৭ থেকে ২০ ডিসেম্বর · রোজ ৪ ঘণ্টা · Netzwerk neu A1</div>';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-top:10px;"><div class="st-bar"><i style="width:'+pct+'%"></i></div><b style="min-width:44px;text-align:right;">'+bn(pct)+'%</b></div>';
+    h+='<div style="font-size:12px;color:var(--sub);margin-top:4px;">'+bn(dd)+'/'+bn(14)+' দিন শেষ · '+bn(dn)+'/'+bn(tot)+' কাজ শেষ</div>';
+    h+='<div class="st-strip">';
+    DAYS.forEach(function(d){
+      h+='<button class="st-day'+(d.n===sel?' sel':'')+(dayDone(d.n)?' done':'')+(d.n===TI?' today':'')+'" onclick="stSel('+d.n+')"><small>'+(d.n===TI?'আজ':'দিন '+bn(d.n+1))+'</small><b>'+bn(d.date)+'</b></button>';
+    });
+    h+='</div>';
+    var d=DAYS[sel], tk=tasks(sel).length, dn2=doneN(sel);
+    h+='<div class="st-card"><div style="font-size:18px;font-weight:900;">'+bn(d.date)+' ডিসেম্বর, দিন '+bn(d.n+1)+'</div>';
+    h+='<div class="st-meta">'+d.meta.map(function(m){return '<div><span>'+E(m[0])+'</span><b>'+E(m[1])+'</b></div>';}).join('')+'</div>';
+    h+='<div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);"><div class="st-bar"><i style="width:'+(dn2/tk*100)+'%"></i></div><span>'+bn(dn2)+'/'+bn(tk)+' · মোট '+bn(d.total/60)+' ঘণ্টা</span></div>';
+    d.items.forEach(function(x){
+      var on=!!S.c[key(sel,x.idx)];
+      h+='<'+(x.brk?'div':'button')+' class="st-task'+(x.brk?' brk':'')+(on?' on':'')+'"'+(x.brk?'':' onclick="stTog('+x.idx+')"')+'>';
+      if(!x.brk) h+='<span class="st-chk">'+(on?'✓':'')+'</span>';
+      h+='<span class="st-t"><b>'+hm(x.start)+'</b>'+bn(x.min)+' মিনিট</span>';
+      h+='<span style="flex:1;min-width:0;"><div class="st-n">'+E(x.name)+'</div>'+(x.desc?'<div class="st-d">'+E(x.desc)+'</div>':'')+'</span></'+(x.brk?'div':'button')+'>';
+    });
+    h+='</div>';
+    h+='<div class="st-card"><div style="font-weight:900;margin-bottom:6px;">Weak Points লিস্ট</div><textarea id="stWeak" class="st-ta" placeholder="যেসব শব্দ বা নিয়মে ভুল হলো, এখানে লিখে রাখো। ১৯ ও ২০ তারিখে এখান থেকে পড়বে।" oninput="stWeak(this.value)">'+E(S.weak)+'</textarea></div>';
+    h+='<button class="btn btn-blue btn-full" style="margin-top:12px;" onclick="stPdf()">📄 PDF নাও (প্ল্যান + আমার প্রগতি)</button>';
+    h+='<button class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="stReset()">'+(armed?'আবার চাপলে এই দিনের টিক মুছে যাবে':'এই দিনের টিক মুছে ফেলো')+'</button>';
+    box.innerHTML=h;
+  }
+  window.stSel=function(n){ sel=n; armed=false; render(); };
+  window.stTog=function(j){ var k=key(sel,j); if(S.c[k]) delete S.c[k]; else S.c[k]=1; save(); render(); };
+  window.stWeak=function(v){ S.weak=v; save(); };
+  window.stReset=function(){ if(!armed){ armed=true; render(); return; } DAYS[sel].items.forEach(function(x){ delete S.c[key(sel,x.idx)]; }); armed=false; save(); render(); };
+  window.stOpen=function(){ armed=false; render(); showPage('pgStudy'); };
+
+  var COL=['#2459b8','#1f8f64','#7a49c4','#7b8696','#d96f00','#cf3d57','#0e8a98'];
+  window.stPdf=function(){
+    var TH='background:#4361ee;color:#fff;padding:7px 9px;text-align:left;';
+    var h='<div class="sp-page"><h1>German A1: ৪ ঘণ্টার দৈনিক প্ল্যান</h1><div style="color:#555;margin-bottom:10px;">৭ ডিসেম্বর – ২০ ডিসেম্বর ২০২৬ · Netzwerk neu A1 · রোজ ২৪০ মিনিট</div>';
+    h+='<h2>প্রতিদিনের ৪ ঘণ্টা (দিন ১ থেকে ১২)</h2><table><tr><th>সময়</th><th>কাজ</th><th>কী করবে</th></tr>';
+    DAYS[0].items.forEach(function(x,i){
+      h+='<tr><td style="white-space:nowrap;font-weight:bold;border-left:6px solid '+COL[i]+';">'+hm(x.start)+' – '+hm(x.start+x.min)+'<br><span style="font-weight:normal;color:#555;">'+bn(x.min)+' মিনিট</span></td><td><b>'+E(x.name)+'</b></td><td>'+E(i===0?'আজকের ১টি Kapitel: Übungen, Lesen, Schreiben অংশ':i===1?'ওই Kapitel-এর Vocabulary Project solve':i===2?'ওই Kapitel-এর Glossar revision':i===3?'পানি খাও, ফোন নয়':i===4?'সিলেবাস থেকে ১–২টি টপিক: নিয়ম, টেবিল, ৫টি নিজের বাক্য':i===5?'Kapitel-এর অডিও: একবার না দেখে, একবার লিখে, তারপর মেলাও':'একদিন Sprechen (রেকর্ড), একদিন Schreiben (৫–৮ লাইন)')+'</td></tr>';
+    });
+    h+='</table><div style="background:#fff7df;border:1px solid #efd68b;border-radius:8px;padding:8px 12px;font-size:12px;">কঠিন কাজ (Buch) সবার আগে। অসমাপ্ত অংশ পরদিন সকালের প্রথম ১০ মিনিটে শেষ করো। প্রতিটি ভুল Weak Points লিস্টে লিখে রাখো।</div></div>';
+
+    h+='<div class="sp-page"><h1>১৪ দিনের ম্যাপিং ও আমার প্রগতি</h1><table><tr><th>দিন</th><th>তারিখ</th><th>Kapitel</th><th>Grammatik</th><th>Spezial</th><th>শেষ</th></tr>';
+    for(var i=0;i<14;i++){
+      var d=DAYS[i], tk=tasks(i).length, dn=doneN(i), ok=dn===tk;
+      var kap=i<12?'Kapitel '+(i+1):(i===12?'Full Mock Day':'Weak Points Day');
+      var gr=i<12?GRAM[i]:'সব ১৩ টপিক / দুর্বল অংশ';
+      var sp=i<12?SPEZ[i]:(i===12?'Sprechen mock':'Sprechen ৪০ মি');
+      h+='<tr><td><b>'+bn(i+1)+'</b></td><td>'+bn(d.date)+' ডিসে</td><td>'+kap+'</td><td>'+E(gr)+'</td><td>'+E(sp)+'</td><td style="white-space:nowrap;font-weight:bold;color:'+(ok?'#1f8f64':'#555')+';">'+(ok?'✓ ':'')+bn(dn)+'/'+bn(tk)+'</td></tr>';
+    }
+    h+='</table>';
+    var tot=0,dn3=0; DAYS.forEach(function(d){ tot+=tasks(d.n).length; dn3+=doneN(d.n); });
+    h+='<div style="background:#eaf1fc;border-radius:8px;padding:8px 12px;font-size:13px;">মোট প্রগতি: <b>'+bn(dn3)+'/'+bn(tot)+'</b> কাজ শেষ ('+bn(Math.round(dn3/tot*100))+'%)</div>';
+    h+='<h2>১৯ ডিসেম্বর: Full Mock Day (৪ ঘণ্টা)</h2><table><tr><th>সময়</th><th>অংশ</th></tr>';
+    DAYS[12].items.forEach(function(x){ h+='<tr><td style="white-space:nowrap;"><b>'+bn(x.min)+' মি</b></td><td>'+E(x.name)+(x.desc?' <span style="color:#555;">— '+E(x.desc)+'</span>':'')+'</td></tr>'; });
+    h+='</table></div>';
+
+    h+='<div class="sp-page"><h1>২০ ডিসেম্বর ও Weak Points</h1><h2>Weak Points Day (৪ ঘণ্টা)</h2><table><tr><th>সময়</th><th>অংশ</th></tr>';
+    DAYS[13].items.forEach(function(x){ h+='<tr><td style="white-space:nowrap;"><b>'+bn(x.min)+' মি</b></td><td>'+E(x.name)+(x.desc?' <span style="color:#555;">— '+E(x.desc)+'</span>':'')+'</td></tr>'; });
+    h+='</table><h2>আমার Weak Points লিস্ট</h2>';
+    h+='<div style="border:1px solid #cfd3e6;border-radius:8px;padding:10px 12px;min-height:200px;white-space:pre-wrap;font-size:13px;">'+(S.weak.trim()?E(S.weak):'<span style="color:#888;">এখনো কিছু লেখা হয়নি।</span>')+'</div></div>';
+    openPDF(h);
+  };
+  window.addEventListener('storage',function(){});
 })();
 </script>
 </body>
