@@ -2348,11 +2348,13 @@ function speak(text, lang, onend) {
     // 1st try: best voice. 2nd try: let the browser choose by language only. 3rd: no language hint.
     if(n === 0) {
       var voice = _ttsVoiceCache[targetLang] || _pickTTSVoice(targetLang);
+      try{ var _ov = window._ttsOv && window._ttsOv[base]; if(_ov){ var _vv = (window.speechSynthesis.getVoices()||[]).filter(function(x){ return x.name===_ov; })[0]; if(_vv) voice = _vv; } }catch(_e){}
       if(voice) { u.voice = voice; u.lang = voice.lang || targetLang; }
     } else if(n === 2) {
       u.lang = '';
     }
     u.rate = base === 'de' ? (slowAtCall ? 0.62 : 0.95) : (base === 'bn' ? 0.9 : 0.92);
+    if(window._ttsRate && (base === 'de' || base === 'bn')) u.rate = window._ttsRate;
     u.pitch = 1; u.volume = 1;
     // No male German voice installed → lower the pitch so the default voice sounds male.
     // Boy/man voice everywhere: if the chosen voice isn't a known male one, lower the pitch a little (0.8 keeps it clear, not muffled).
@@ -9628,9 +9630,9 @@ try{ xhRender(); }catch(e){ console.error(e); }
 // ── Glossar Repeat: Kapitel অনুযায়ী শব্দ + বাংলা + বাক্য, ভয়েসে N বার রিপিট ──
 (function(){
   var CATS=['Alle','Nomen','Verben','Adjektive','Präpositionen','Andere Wörter','Redemittel'];
-  var S={k:1,cat:'Alle',n:3,gap:1,mode:'seq',bn:true,sent:true,sbn:false,q:'',playing:false,tok:0,idx:-1,rows:[],data:null};
-  try{ var sv=JSON.parse(localStorage.getItem('df_gr')||'null'); if(sv){ ['n','gap','mode','bn','sent','sbn','k'].forEach(function(x){ if(sv[x]!==undefined) S[x]=sv[x]; }); } }catch(e){}
-  function save(){ try{ localStorage.setItem('df_gr',JSON.stringify({n:S.n,gap:S.gap,mode:S.mode,bn:S.bn,sent:S.sent,sbn:S.sbn,k:S.k})); }catch(e){} }
+  var S={k:1,cat:'Alle',n:3,gap:1,mode:'seq',bn:true,sent:true,sbn:false,rate:0.8,vde:'',vbn:'',q:'',playing:false,tok:0,idx:-1,rows:[],data:null};
+  try{ var sv=JSON.parse(localStorage.getItem('df_gr')||'null'); if(sv){ ['n','gap','mode','bn','sent','sbn','k','rate','vde','vbn'].forEach(function(x){ if(sv[x]!==undefined) S[x]=sv[x]; }); } }catch(e){}
+  function save(){ try{ localStorage.setItem('df_gr',JSON.stringify({n:S.n,gap:S.gap,mode:S.mode,bn:S.bn,sent:S.sent,sbn:S.sbn,k:S.k,rate:S.rate,vde:S.vde,vbn:S.vbn})); }catch(e){} }
   function esc2(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function load(){ if(S.data) return S.data; try{ S.data=JSON.parse(document.getElementById('netzwerkData').textContent); }catch(e){ S.data={}; } return S.data; }
   function rowsFor(){
@@ -9655,6 +9657,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
     +'.gr-st{display:flex;align-items:center;gap:6px;}.gr-st button{width:36px;height:36px;border-radius:12px;border:1px solid var(--borderL);background:var(--navy);color:var(--text);font-size:18px;font-weight:900;cursor:pointer;}'
     +'.gr-st input{width:54px;height:36px;text-align:center;border-radius:12px;border:1.5px solid var(--borderL);background:var(--navy);color:var(--text);font-size:16px;font-weight:900;outline:none;}'
     +'.gr-seg{display:flex;gap:4px;background:var(--navy);border-radius:12px;padding:3px;}.gr-seg button{border:0;background:none;color:var(--sub);font-weight:800;font-size:12px;padding:8px 11px;border-radius:9px;cursor:pointer;font-family:inherit;}.gr-seg button.on{background:#4361ee;color:#fff;}'
+    +'.gr-sel{flex:1;min-width:0;height:40px;border-radius:12px;border:1.5px solid var(--borderL);background:var(--navy);color:var(--text);font-size:12.5px;padding:0 8px;font-family:inherit;}.gr-ts{height:40px;padding:0 13px;border-radius:12px;border:0;background:#4361ee;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;}'
     +'.gr-tg{width:46px;height:27px;border-radius:99px;background:var(--borderL);position:relative;border:0;cursor:pointer;flex-shrink:0;transition:background .2s;}.gr-tg:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s;}.gr-tg.on{background:#2dd4a0;}.gr-tg.on:after{transform:translateX(19px);}'
     +'.gr-srch{width:100%;background:var(--card);border:1.5px solid var(--borderL);border-radius:14px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;margin-bottom:10px;font-family:inherit;}'
     +'.gr-w{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:13px;margin-bottom:9px;transition:border-color .2s,box-shadow .2s;}'
@@ -9690,6 +9693,9 @@ try{ xhRender(); }catch(e){ console.error(e); }
       +'<div class="gr-r"><div><label>🔁 কতবার রিপিট</label><small>১ থেকে ৯৯</small></div><div class="gr-st"><button type="button" data-n="-1">−</button><input id="grN" type="number" inputmode="numeric" min="1" max="99" value="'+S.n+'"/><button type="button" data-n="1">+</button></div></div>'
       +'<div class="gr-r"><div><label>⏱ দুই বারের মাঝে বিরতি</label><small>সেকেন্ড</small></div><div class="gr-st"><button type="button" data-g="-1">−</button><input id="grG" type="number" inputmode="numeric" min="0" max="10" value="'+S.gap+'"/><button type="button" data-g="1">+</button></div></div>'
       +'<div class="gr-r"><div><label>🎛 রিপিটের ধরন</label><small id="grModeHint">'+(S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার')+'</small></div><div class="gr-seg"><button type="button" data-m="seq" class="'+(S.mode==='seq'?'on':'')+'">আলাদা</button><button type="button" data-m="set" class="'+(S.mode==='set'?'on':'')+'">পুরো সেট</button></div></div>'
+      +'<div class="gr-r"><div><label>🐢 ভয়েসের গতি</label><small>ধীরে বললে স্পষ্ট শোনা যায়</small></div><div class="gr-seg">'+[['0.6','ধীর'],['0.8','মাঝারি'],['1','দ্রুত']].map(function(x){ return '<button type="button" data-r="'+x[0]+'" class="'+(String(S.rate)===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div></div>'
+      +'<div class="gr-r" style="display:block;"><label>🇩🇪 জার্মান ভয়েস</label><div style="display:flex;gap:8px;margin-top:7px;"><select class="gr-sel" id="grVde"></select><button type="button" class="gr-ts" data-ts="de">▶ টেস্ট</button></div></div>'
+      +'<div class="gr-r" style="display:block;"><label>🇧🇩 বাংলা ভয়েস</label><div style="display:flex;gap:8px;margin-top:7px;"><select class="gr-sel" id="grVbn"></select><button type="button" class="gr-ts" data-ts="bn">▶ টেস্ট</button></div></div>'
       +'<div class="gr-r"><label>বাংলা অর্থ বলো</label>'+tg('bn',S.bn)+'</div>'
       +'<div class="gr-r"><label>বাক্য (Deutsch) বলো</label>'+tg('sent',S.sent)+'</div>'
       +'<div class="gr-r"><label>বাক্যের বাংলা বলো</label>'+tg('sbn',S.sbn)+'</div></div>';
@@ -9707,13 +9713,28 @@ try{ xhRender(); }catch(e){ console.error(e); }
       else if(t.dataset.n){ S.n=Math.max(1,Math.min(99,S.n+(+t.dataset.n))); document.getElementById('grN').value=S.n; save(); }
       else if(t.dataset.g){ S.gap=Math.max(0,Math.min(10,S.gap+(+t.dataset.g))); document.getElementById('grG').value=S.gap; save(); }
       else if(t.dataset.m){ S.mode=t.dataset.m; save(); b.querySelectorAll('[data-m]').forEach(function(x){ x.classList.toggle('on',x.dataset.m===S.mode); }); document.getElementById('grModeHint').textContent=S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার'; }
+      else if(t.dataset.r){ S.rate=parseFloat(t.dataset.r); save(); b.querySelectorAll('[data-r]').forEach(function(x){ x.classList.toggle('on',x.dataset.r===t.dataset.r); }); }
+      else if(t.dataset.ts){ stop(); ov(); speak(t.dataset.ts==='de'?'Das Handtuch ist sauber.':'তোয়ালেটি পরিষ্কার।', t.dataset.ts==='de'?'de-DE':'bn-BD'); }
       else if(t.dataset.t){ S[t.dataset.t]=!S[t.dataset.t]; t.classList.toggle('on',S[t.dataset.t]); save(); }
       else if(t.dataset.p!==undefined){ playOne(+t.dataset.p); }
     };
+    fillVoices();
     var n=document.getElementById('grN'); n.onchange=n.oninput=function(){ var v=parseInt(n.value,10); if(!isNaN(v)){ S.n=Math.max(1,Math.min(99,v)); save(); } };
     var g=document.getElementById('grG'); g.onchange=g.oninput=function(){ var v=parseInt(g.value,10); if(!isNaN(v)){ S.gap=Math.max(0,Math.min(10,v)); save(); } };
     var q=document.getElementById('grQ'); q.oninput=function(){ S.q=q.value; stop(); var pos=q.selectionStart; render(); var nq=document.getElementById('grQ'); nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch(_){} };
   }
+  function ov(){ window._ttsRate=S.rate; window._ttsOv={de:S.vde||'',bn:S.vbn||''}; }
+  function fillVoices(){
+    var vs=[]; try{ vs=window.speechSynthesis.getVoices()||[]; }catch(e){}
+    [['de','grVde','vde','জার্মান'],['bn','grVbn','vbn','বাংলা']].forEach(function(x){
+      var el=document.getElementById(x[1]); if(!el) return;
+      var l=vs.filter(function(v){ return (v.lang||'').toLowerCase().split(/[-_]/)[0]===x[0]; });
+      el.innerHTML='<option value="">অটো (সেরাটা বেছে নেবে)</option>'+l.map(function(v){ return '<option value="'+esc2(v.name)+'"'+(S[x[2]]===v.name?' selected':'')+'>'+esc2(v.name+' · '+v.lang)+'</option>'; }).join('')+(l.length?'':'<option disabled>কোনো '+x[3]+' ভয়েস পাওয়া যায়নি</option>');
+      el.onchange=function(){ S[x[2]]=el.value; save(); };
+    });
+  }
+  setTimeout(fillVoices,1200);
+  try{ window.speechSynthesis.addEventListener('voiceschanged',fillVoices); }catch(e){}
   // steps for one row
   function steps(r){
     var w=[{t:r.de,l:'de-DE'}]; if(S.bn&&r.bn) w.push({t:r.bn,l:'bn-BD'});
@@ -9733,7 +9754,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
     var el=document.getElementById('grW'+i); if(el){ el.classList.add('on'); try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} }
     var r=S.rows[i], nw=document.getElementById('grNow'); if(nw&&r) nw.textContent=(i+1)+'/'+S.rows.length+' · '+r.de+' — '+r.bn;
   }
-  function stop(){ S.tok++; S.playing=false; try{ window.speechSynthesis.cancel(); }catch(e){} upBar(); }
+  function stop(){ S.tok++; S.playing=false; window._ttsRate=0; window._ttsOv=null; try{ window.speechSynthesis.cancel(); }catch(e){} upBar(); }
   function run(list,tok,done){
     var i=0;
     (function next(){
@@ -9745,9 +9766,9 @@ try{ xhRender(); }catch(e){ console.error(e); }
       speak(st.t, st.l, function(){ clearTimeout(guard); fin(); });
     })();
   }
-  function playOne(i){ stop(); var r=S.rows[i]; if(!r) return; var tok=++S.tok; S.playing=true; mark(i); upBar(); run(steps(r),tok,function(){ if(tok===S.tok){ S.playing=false; upBar(); } }); }
+  function playOne(i){ stop(); ov(); var r=S.rows[i]; if(!r) return; var tok=++S.tok; S.playing=true; mark(i); upBar(); run(steps(r),tok,function(){ if(tok===S.tok){ S.playing=false; upBar(); } }); }
   function play(i,restart){
-    if(!S.rows.length) return; stop(); var tok=++S.tok; S.playing=true; upBar();
+    if(!S.rows.length) return; stop(); ov(); var tok=++S.tok; S.playing=true; upBar();
     (function nextRow(j){
       if(tok!==S.tok) return;
       if(j>=S.rows.length){ S.playing=false; S.idx=-1; upBar(); var nw=document.getElementById('grNow'); if(nw) nw.textContent='✅ Kapitel '+S.k+' শেষ'; return; }
