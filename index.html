@@ -2238,10 +2238,12 @@ var _ttsSeq = 0;
 var _ttsSlow = false;
 var _ttsVoicesReady = false;
 
-var _MALE_DE = /\b(stefan|conrad|killian|jonas|florian|christoph|markus|martin|hans|jan|yannick|dieter|klaus|michael|max|felix|lukas|jens|thomas|ralf|reed|daniel|male|männlich|maennlich|de-de-x-(dee|nfh|deg))\b|-(dee|nfh|deg)-/i;
-var _FEMALE_DE = /\b(anna|hedda|katja|amala|seraphina|marlene|vicki|petra|helena|yara|steffi|viktoria|sabine|karin|ingrid|ava|female|weiblich|lena|marie|claudia|elke|ursula|vera|nicole|google deutsch)\b|-(deb|def|dea)-/i;
-function _isMaleDE(v){ return _MALE_DE.test(String(v.name||'')+' '+String(v.voiceURI||'')); }
-function _isFemaleDE(v){ return _FEMALE_DE.test(String(v.name||'')+' '+String(v.voiceURI||'')); }
+// Prefer an explicitly male voice for every language when the device exposes one.
+var _MALE_VOICE = /\b(stefan|conrad|killian|jonas|florian|christoph|markus|martin|hans|jan|yannick|dieter|klaus|michael|max|felix|lukas|jens|thomas|ralf|reed|daniel|alex|aaron|andrew|brian|david|george|james|john|matthew|oliver|tom|liam|noah|william|male|masculine|männlich|maennlich|পুরুষ)\b|-(dee|nfh|deg)-/i;
+var _FEMALE_VOICE = /\b(anna|hedda|katja|amala|seraphina|marlene|vicki|petra|helena|yara|steffi|viktoria|sabine|karin|ingrid|ava|female|feminine|weiblich|lena|marie|claudia|elke|ursula|vera|nicole|samantha|susan|zira|aria|jenny|salli|joanna|kendra|kimberly|ivy|মহিলা)\b|-(deb|def|dea)-/i;
+function _voiceLabel(v){ return String(v.name||'')+' '+String(v.voiceURI||''); }
+function _isMaleDE(v){ return _MALE_VOICE.test(_voiceLabel(v)); }
+function _isFemaleDE(v){ return _FEMALE_VOICE.test(_voiceLabel(v)); }
 function _voiceScore(v, target) {
   var lang = (v.lang || '').toLowerCase();
   var name = (v.name || '').toLowerCase();
@@ -2259,11 +2261,9 @@ function _voiceScore(v, target) {
 
   // Prefer voices that match the requested locale.
   if(base === 'de' && /german|deutsch/.test(name)) score += 8;
-  // German: prefer a male voice, avoid known female ones.
-  if(base === 'de'){
-    if(_isMaleDE(v)) score += 40;
-    else if(_isFemaleDE(v)) score -= 30;
-  }
+  // Male voice is the default preference; strongly avoid voices identified as female.
+  if(_isMaleDE(v)) score += 55;
+  else if(_isFemaleDE(v)) score -= 45;
   if(base === 'en' && /english/.test(name)) score += 8;
   if(base === 'bn' && /bengali|bangla/.test(name)) score += 8;
 
@@ -2324,7 +2324,7 @@ setTimeout(_loadTTSVoices, 100);
 setTimeout(_loadTTSVoices, 1000);
 setTimeout(_loadTTSVoices, 2000);
 
-function speak(text, lang, onend) {
+function _speakOne(text, lang, onend) {
   if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
     showToast('❗ এই device/browser-এ Text-to-Speech সাপোর্ট নাই');
     return;
@@ -2348,17 +2348,32 @@ function speak(text, lang, onend) {
     // 1st try: best voice. 2nd try: let the browser choose by language only. 3rd: no language hint.
     if(n === 0) {
       var voice = _ttsVoiceCache[targetLang] || _pickTTSVoice(targetLang);
-      try{ var _ov = window._ttsOv && window._ttsOv[base]; if(_ov){ var _vv = (window.speechSynthesis.getVoices()||[]).filter(function(x){ return x.name===_ov; })[0]; if(_vv) voice = _vv; } }catch(_e){}
+      try{
+        var _ov = window._ttsOv && window._ttsOv[base];
+        if(_ov){
+          var _vv = (window.speechSynthesis.getVoices()||[]).filter(function(x){ return x.name===_ov; })[0];
+          if(_vv && !_isFemaleDE(_vv)) voice = _vv;
+        }
+        if(voice && _isFemaleDE(voice)){
+          var _male = (window.speechSynthesis.getVoices()||[]).filter(function(x){ return _voiceScore(x,targetLang)>=100 && _isMaleDE(x); })[0];
+          if(_male) voice = _male;
+        }
+      }catch(_e){}
       if(voice) { u.voice = voice; u.lang = voice.lang || targetLang; }
     } else if(n === 2) {
       u.lang = '';
     }
-    u.rate = base === 'de' ? (slowAtCall ? 0.62 : 0.95) : (base === 'bn' ? 0.9 : 0.92);
-    if(window._ttsRate && (base === 'de' || base === 'bn')) u.rate = window._ttsRate;
+    // Slightly slower playback improves German consonant clarity without sounding sluggish.
+    u.rate = base === 'de' ? (slowAtCall ? 0.72 : 0.90) : (base === 'bn' ? 0.90 : 0.90);
+    if(window._ttsRate){
+      if(base === 'de') u.rate = window._ttsRate;
+      else if(base === 'bn'){ u.rate = Math.min(1.05, 0.85 + (window._ttsRate - 0.6) * 0.5); u.pitch = 1.05; }  // Bengali: too slow sounds old → keep it brisk & smooth
+    }
     u.pitch = 1; u.volume = 1;
     // No male German voice installed → lower the pitch so the default voice sounds male.
     // Boy/man voice everywhere: if the chosen voice isn't a known male one, lower the pitch a little (0.8 keeps it clear, not muffled).
     u.pitch = 1;   // natural pitch: lowering it makes the voice rough/cracked
+    if(window._ttsRate && base === 'bn') u.pitch = 1.05;
     var finished = false;
     u.onend = function() { finished = true; if(mySeq === _ttsSeq && onend) onend(); };
     u.onerror = function(ev) {
@@ -2395,6 +2410,58 @@ function speak(text, lang, onend) {
 
   // A short pause after cancel() avoids "synthesis-failed" on Chrome/Android.
   _ensureTTSVoices(function() { setTimeout(function(){ attempt(0); }, 80); });
+}
+
+
+// Long passages can make Android/WebView TTS stall or remain silent.
+// Split only long text into short, sentence-aware pieces and play them in order.
+var _ttsBatchSeq = 0;
+function speak(text, lang, onend) {
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!text) return;
+
+  var chunks = [];
+  var rest = text;
+  var MAX = 180;
+
+  while (rest.length > MAX) {
+    var cut = -1;
+    // Prefer a natural sentence boundary near the limit.
+    var sentenceEnd = Math.max(
+      rest.lastIndexOf('. ', MAX),
+      rest.lastIndexOf('! ', MAX),
+      rest.lastIndexOf('? ', MAX),
+      rest.lastIndexOf('। ', MAX)
+    );
+    if (sentenceEnd >= 70) {
+      cut = sentenceEnd + 1;
+    } else {
+      // Otherwise split at a word boundary to avoid cutting a word in half.
+      cut = rest.lastIndexOf(' ', MAX);
+      if (cut < 70) cut = MAX;
+    }
+    chunks.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) chunks.push(rest);
+
+  var batch = ++_ttsBatchSeq;
+  var index = 0;
+
+  function playNext() {
+    if (batch !== _ttsBatchSeq) return;
+    if (index >= chunks.length) {
+      if (onend) onend();
+      return;
+    }
+    var part = chunks[index++];
+    _speakOne(part, lang, function() {
+      if (batch !== _ttsBatchSeq) return;
+      // A tiny gap prevents consecutive Android utterances from clipping.
+      setTimeout(playNext, 90);
+    });
+  }
+  playNext();
 }
 
 // ════════════════════════════════
@@ -9729,7 +9796,10 @@ try{ xhRender(); }catch(e){ console.error(e); }
     [['de','grVde','vde','জার্মান'],['bn','grVbn','vbn','বাংলা']].forEach(function(x){
       var el=document.getElementById(x[1]); if(!el) return;
       var l=vs.filter(function(v){ return (v.lang||'').toLowerCase().split(/[-_]/)[0]===x[0]; });
-      el.innerHTML='<option value="">অটো (সেরাটা বেছে নেবে)</option>'+l.map(function(v){ return '<option value="'+esc2(v.name)+'"'+(S[x[2]]===v.name?' selected':'')+'>'+esc2(v.name+' · '+v.lang)+'</option>'; }).join('')+(l.length?'':'<option disabled>কোনো '+x[3]+' ভয়েস পাওয়া যায়নি</option>');
+      var gd=function(v){ try{ return _isMaleDE(v)?0:(_isFemaleDE(v)?2:1); }catch(e){ return 1; } };
+      var ql=function(v){ return /google|natural|premium|enhanced|network/i.test(String(v.name||'')+' '+String(v.voiceURI||''))?0:1; };
+      l.sort(function(a,b){ return gd(a)-gd(b) || ql(a)-ql(b); });
+      el.innerHTML='<option value="">অটো (পুরুষ ভয়েস আগে, সবচেয়ে স্পষ্টটা)</option>'+l.map(function(v){ var g=gd(v); return '<option value="'+esc2(v.name)+'"'+(S[x[2]]===v.name?' selected':'')+'>'+(g===0?'♂ ':g===2?'♀ ':'')+esc2(v.name+' · '+v.lang)+'</option>'; }).join('')+(l.length?'':'<option disabled>কোনো '+x[3]+' ভয়েস পাওয়া যায়নি</option>');
       el.onchange=function(){ S[x[2]]=el.value; save(); };
     });
   }
@@ -9994,13 +10064,19 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var o=doc
           cur = u; synth.speaking = true;
           var lang = (u.voice && u.voice.lang) || u.lang || '';
           if(u.onstart){ try{ u.onstart({}); }catch(e){} }
-          NB.speak({text:u.text, lang:lang, rate:(u.rate||1), pitch:(u.pitch||1)}).then(function(){
+          Promise.resolve().then(function(){
+            if(!NB || typeof NB.speak !== 'function') throw new Error('Native TTS bridge unavailable');
+            return NB.speak({
+              text:u.text, lang:lang, rate:(u.rate||1), pitch:(u.pitch||1),
+              gender:'male', voiceGender:'male', quality:'high'
+            });
+          }).then(function(){
             if(cur !== u) return; cur = null; synth.speaking = false;
             if(u.onend){ try{ u.onend({}); }catch(e){} }
           }).catch(function(err){
             if(cur !== u) return; cur = null; synth.speaking = false;
             var msg = String((err && (err.message || err.errorMessage)) || err || '');
-            if(u.onerror){ try{ u.onerror({error: /language not available/.test(msg) ? 'language-unavailable' : 'synthesis-failed'}); }catch(e){} }
+            if(u.onerror){ try{ u.onerror({error: /language not available/i.test(msg) ? 'language-unavailable' : 'synthesis-failed'}); }catch(e){} }
           });
         }
       };
