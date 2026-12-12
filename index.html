@@ -9697,9 +9697,9 @@ try{ xhRender(); }catch(e){ console.error(e); }
 // ── Glossar Repeat: Kapitel অনুযায়ী শব্দ + বাংলা + বাক্য, ভয়েসে N বার রিপিট ──
 (function(){
   var CATS=['Alle','Nomen','Verben','Adjektive','Präpositionen','Andere Wörter','Redemittel'];
-  var S={k:1,cat:'Alle',n:3,gap:1,mode:'seq',bn:true,sent:true,sbn:false,rate:0.8,vde:'',vbn:'',q:'',playing:false,tok:0,idx:-1,rows:[],data:null};
-  try{ var sv=JSON.parse(localStorage.getItem('df_gr')||'null'); if(sv){ ['n','gap','mode','bn','sent','sbn','k','rate','vde','vbn'].forEach(function(x){ if(sv[x]!==undefined) S[x]=sv[x]; }); } }catch(e){}
-  function save(){ try{ localStorage.setItem('df_gr',JSON.stringify({n:S.n,gap:S.gap,mode:S.mode,bn:S.bn,sent:S.sent,sbn:S.sbn,k:S.k,rate:S.rate,vde:S.vde,vbn:S.vbn})); }catch(e){} }
+  var S={k:1,cat:'Alle',n:3,gap:1,mode:'seq',bn:true,sent:true,sbn:false,rate:0.8,dir:'db',open:false,vde:'',vbn:'',q:'',playing:false,tok:0,idx:-1,rows:[],data:null};
+  try{ var sv=JSON.parse(localStorage.getItem('df_gr')||'null'); if(sv){ ['n','gap','mode','bn','sent','sbn','k','rate','dir','vde','vbn'].forEach(function(x){ if(sv[x]!==undefined) S[x]=sv[x]; }); } }catch(e){}
+  function save(){ try{ localStorage.setItem('df_gr',JSON.stringify({n:S.n,gap:S.gap,mode:S.mode,bn:S.bn,sent:S.sent,sbn:S.sbn,k:S.k,rate:S.rate,dir:S.dir,vde:S.vde,vbn:S.vbn})); }catch(e){} }
   function esc2(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function load(){ if(S.data) return S.data; try{ S.data=JSON.parse(document.getElementById('netzwerkData').textContent); }catch(e){ S.data={}; } return S.data; }
   function rowsFor(){
@@ -9725,6 +9725,17 @@ try{ xhRender(); }catch(e){ console.error(e); }
     +'.gr-st input{width:54px;height:36px;text-align:center;border-radius:12px;border:1.5px solid var(--borderL);background:var(--navy);color:var(--text);font-size:16px;font-weight:900;outline:none;}'
     +'.gr-seg{display:flex;gap:4px;background:var(--navy);border-radius:12px;padding:3px;}.gr-seg button{border:0;background:none;color:var(--sub);font-weight:800;font-size:12px;padding:8px 11px;border-radius:9px;cursor:pointer;font-family:inherit;}.gr-seg button.on{background:#4361ee;color:#fff;}'
     +'.gr-sel{flex:1;min-width:0;height:40px;border-radius:12px;border:1.5px solid var(--borderL);background:var(--navy);color:var(--text);font-size:12.5px;padding:0 8px;font-family:inherit;}.gr-ts{height:40px;padding:0 13px;border-radius:12px;border:0;background:#4361ee;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;}'
+    +'.gr-set{padding:0;overflow:hidden;}.gr-sh{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;background:none;border:0;color:var(--text);cursor:pointer;text-align:left;font-family:inherit;}'
+    +'.gr-sh .ic{width:38px;height:38px;border-radius:12px;background:rgba(127,140,255,.16);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}'
+    +'.gr-sh .tx{flex:1;min-width:0;}.gr-sh b{display:block;font-size:14.5px;font-weight:900;}.gr-sh small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
+    +'.gr-sh .ch{color:var(--muted);font-size:16px;transition:transform .25s;}.gr-set.open .gr-sh .ch{transform:rotate(180deg);}'
+    +'.gr-sbody{display:none;padding:2px 14px 14px;border-top:1px solid var(--border);}.gr-set.open .gr-sbody{display:block;}'
+    +'.gr-sec{font-size:11.5px;font-weight:900;letter-spacing:0;color:var(--muted);margin:16px 0 8px;}'
+    +'.gr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.gr-box{background:var(--navy);border-radius:14px;padding:10px;}'
+    +'.gr-box label,.gr-fl label{display:block;font-size:12.5px;font-weight:800;color:var(--text);margin-bottom:7px;}.gr-box .gr-st{justify-content:space-between;}.gr-box .gr-st input{width:100%;min-width:0;flex:1;}'
+    +'.gr-fl{margin-top:12px;}.gr-fl small{display:block;font-size:11px;color:var(--sub);margin-top:6px;}'
+    +'.gr-seg.full{display:flex;}.gr-seg.full button{flex:1;padding:9px 6px;font-size:12.5px;}'
+    +'.gr-vr{display:flex;gap:8px;}'
     +'.gr-tg{width:46px;height:27px;border-radius:99px;background:var(--borderL);position:relative;border:0;cursor:pointer;flex-shrink:0;transition:background .2s;}.gr-tg:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s;}.gr-tg.on{background:#2dd4a0;}.gr-tg.on:after{transform:translateX(19px);}'
     +'.gr-srch{width:100%;background:var(--card);border:1.5px solid var(--borderL);border-radius:14px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;margin-bottom:10px;font-family:inherit;}'
     +'.gr-w{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:13px;margin-bottom:9px;transition:border-color .2s,box-shadow .2s;}'
@@ -9756,23 +9767,37 @@ try{ xhRender(); }catch(e){ console.error(e); }
     S.rows=rowsFor(); var b=document.getElementById('grBody'); var h='';
     h+='<div class="gr-chips">'+Array.apply(null,{length:12}).map(function(_,i){ return '<button type="button" class="gr-chip'+(S.k===i+1?' on':'')+'" data-k="'+(i+1)+'">Kapitel '+(i+1)+'</button>'; }).join('')+'</div>';
     h+='<div class="gr-chips">'+CATS.map(function(c){ return '<button type="button" class="gr-chip'+(S.cat===c?' on':'')+'" data-c="'+c+'">'+c+'</button>'; }).join('')+'</div>';
-    h+='<div class="gr-set">'
-      +'<div class="gr-r"><div><label>🔁 কতবার রিপিট</label><small>১ থেকে ৯৯</small></div><div class="gr-st"><button type="button" data-n="-1">−</button><input id="grN" type="number" inputmode="numeric" min="1" max="99" value="'+S.n+'"/><button type="button" data-n="1">+</button></div></div>'
-      +'<div class="gr-r"><div><label>⏱ দুই বারের মাঝে বিরতি</label><small>সেকেন্ড</small></div><div class="gr-st"><button type="button" data-g="-1">−</button><input id="grG" type="number" inputmode="numeric" min="0" max="10" value="'+S.gap+'"/><button type="button" data-g="1">+</button></div></div>'
-      +'<div class="gr-r"><div><label>🎛 রিপিটের ধরন</label><small id="grModeHint">'+(S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার')+'</small></div><div class="gr-seg"><button type="button" data-m="seq" class="'+(S.mode==='seq'?'on':'')+'">আলাদা</button><button type="button" data-m="set" class="'+(S.mode==='set'?'on':'')+'">পুরো সেট</button></div></div>'
-      +'<div class="gr-r"><div><label>🐢 ভয়েসের গতি</label><small>ধীরে বললে স্পষ্ট শোনা যায়</small></div><div class="gr-seg">'+[['0.6','ধীর'],['0.8','মাঝারি'],['1','দ্রুত']].map(function(x){ return '<button type="button" data-r="'+x[0]+'" class="'+(String(S.rate)===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div></div>'
-      +'<div class="gr-r" style="display:block;"><label>🇩🇪 জার্মান ভয়েস</label><div style="display:flex;gap:8px;margin-top:7px;"><select class="gr-sel" id="grVde"></select><button type="button" class="gr-ts" data-ts="de">▶ টেস্ট</button></div></div>'
-      +'<div class="gr-r" style="display:block;"><label>🇧🇩 বাংলা ভয়েস</label><div style="display:flex;gap:8px;margin-top:7px;"><select class="gr-sel" id="grVbn"></select><button type="button" class="gr-ts" data-ts="bn">▶ টেস্ট</button></div></div>'
+    var seg=function(att,arr,cur){ return '<div class="gr-seg full">'+arr.map(function(x){ return '<button type="button" data-'+att+'="'+x[0]+'" class="'+(String(cur)===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div>'; };
+    h+='<div class="gr-set'+(S.open?' open':'')+'" id="grSet">'
+      +'<button type="button" class="gr-sh" id="grSh"><span class="ic">⚙️</span><span class="tx"><b>সেটিংস</b><small id="grSum">'+grSum()+'</small></span><span class="ch">▾</span></button>'
+      +'<div class="gr-sbody">'
+      +'<div class="gr-sec">রিপিট</div>'
+      +'<div class="gr-two">'
+        +'<div class="gr-box"><label>🔁 কতবার</label><div class="gr-st"><button type="button" data-n="-1">−</button><input id="grN" type="number" inputmode="numeric" min="1" max="99" value="'+S.n+'"/><button type="button" data-n="1">+</button></div></div>'
+        +'<div class="gr-box"><label>⏱ বিরতি (সেকেন্ড)</label><div class="gr-st"><button type="button" data-g="-1">−</button><input id="grG" type="number" inputmode="numeric" min="0" max="10" value="'+S.gap+'"/><button type="button" data-g="1">+</button></div></div>'
+      +'</div>'
+      +'<div class="gr-fl"><label>রিপিটের ধরন</label>'+seg('m',[['seq','আলাদা'],['set','পুরো সেট']],S.mode)+'<small id="grModeHint">'+(S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার')+'</small></div>'
+      +'<div class="gr-sec">কী কীভাবে বলবে</div>'
+      +'<div class="gr-fl"><label>বলার ক্রম</label>'+seg('d',[['db','DE → বাংলা'],['bd','বাংলা → DE']],S.dir)+'<small id="grDirHint">'+dirHint()+'</small></div>'
       +'<div class="gr-r"><label>বাংলা অর্থ বলো</label>'+tg('bn',S.bn)+'</div>'
       +'<div class="gr-r"><label>বাক্য (Deutsch) বলো</label>'+tg('sent',S.sent)+'</div>'
-      +'<div class="gr-r"><label>বাক্যের বাংলা বলো</label>'+tg('sbn',S.sbn)+'</div></div>';
+      +'<div class="gr-r"><label>বাক্যের বাংলা বলো</label>'+tg('sbn',S.sbn)+'</div>'
+      +'<div class="gr-sec">ভয়েস</div>'
+      +'<div class="gr-fl"><label>🐢 গতি</label>'+seg('r',[['0.6','ধীর'],['0.8','মাঝারি'],['1','দ্রুত']],String(S.rate))+'</div>'
+      +'<div class="gr-fl"><label>🇩🇪 জার্মান ভয়েস</label><div class="gr-vr"><select class="gr-sel" id="grVde"></select><button type="button" class="gr-ts" data-ts="de">▶ টেস্ট</button></div></div>'
+      +'<div class="gr-fl"><label>🇧🇩 বাংলা ভয়েস</label><div class="gr-vr"><select class="gr-sel" id="grVbn"></select><button type="button" class="gr-ts" data-ts="bn">▶ টেস্ট</button></div></div>'
+      +'</div></div>';
     h+='<input class="gr-srch" id="grQ" placeholder="🔍 এই Kapitel-এ খোঁজো..." value="'+esc2(S.q)+'"/>';
     h+='<div style="font-size:12px;color:var(--sub);font-weight:700;margin:2px 2px 10px;">'+S.rows.length+'টি শব্দ · Kapitel '+S.k+(S.cat!=='Alle'?' · '+S.cat:'')+'</div>';
     h+=S.rows.map(function(r,i){ return '<div class="gr-w" id="grW'+i+'"><button type="button" class="gr-pl" data-p="'+i+'" aria-label="শোনো">🔊</button><div class="t"><div class="gr-de">'+esc2(r.de)+'</div><div class="gr-bn">'+esc2(r.bn)+'</div>'+(r.sd?'<div class="gr-sd">'+esc2(r.sd)+'</div>':'')+(r.sb?'<div class="gr-sb">'+esc2(r.sb)+'</div>':'')+'<div class="gr-cat">'+esc2(r.c.toUpperCase())+'</div></div></div>'; }).join('')
        ||'<div style="text-align:center;color:var(--muted);padding:40px 10px;">কোনো শব্দ নেই।</div>';
     b.innerHTML=h; wire(b); upBar();
   }
+  function grSum(){ return S.n+' বার · '+(S.dir==='bd'?'বাংলা → DE':'DE → বাংলা')+' · '+(S.rate<=0.6?'ধীর':S.rate>=1?'দ্রুত':'মাঝারি')+' · বিরতি '+S.gap+'s'; }
+  function updSum(){ var e=document.getElementById('grSum'); if(e) e.textContent=grSum(); }
   function wire(b){
+    b.addEventListener('click',function(e){ var h=e.target.closest('#grSh'); if(h){ S.open=!S.open; document.getElementById('grSet').classList.toggle('open',S.open); } setTimeout(updSum,0); });
+    b.addEventListener('input',function(){ setTimeout(updSum,0); });
     b.onclick=function(e){
       var t=e.target.closest('button'); if(!t) return;
       if(t.dataset.k){ stop(); S.k=+t.dataset.k; S.idx=-1; save(); render(); }
@@ -9782,6 +9807,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
       else if(t.dataset.m){ S.mode=t.dataset.m; save(); b.querySelectorAll('[data-m]').forEach(function(x){ x.classList.toggle('on',x.dataset.m===S.mode); }); document.getElementById('grModeHint').textContent=S.mode==='seq'?'শব্দ+অর্থ N বার, তারপর বাক্য N বার':'শব্দ+অর্থ+বাক্য — পুরো সেট N বার'; }
       else if(t.dataset.r){ S.rate=parseFloat(t.dataset.r); save(); b.querySelectorAll('[data-r]').forEach(function(x){ x.classList.toggle('on',x.dataset.r===t.dataset.r); }); }
       else if(t.dataset.ts){ stop(); ov(); speak(t.dataset.ts==='de'?'Das Handtuch ist sauber.':'তোয়ালেটি পরিষ্কার।', t.dataset.ts==='de'?'de-DE':'bn-BD'); }
+      else if(t.dataset.d){ S.dir=t.dataset.d; if(S.dir==='bd'){ S.bn=true; S.sent=true; S.sbn=true; b.querySelectorAll('[data-t]').forEach(function(x){ x.classList.toggle('on',!!S[x.dataset.t]); }); } save(); b.querySelectorAll('[data-d]').forEach(function(x){ x.classList.toggle('on',x.dataset.d===S.dir); }); document.getElementById('grDirHint').textContent=dirHint(); }
       else if(t.dataset.t){ S[t.dataset.t]=!S[t.dataset.t]; t.classList.toggle('on',S[t.dataset.t]); save(); }
       else if(t.dataset.p!==undefined){ playOne(+t.dataset.p); }
     };
@@ -9805,10 +9831,12 @@ try{ xhRender(); }catch(e){ console.error(e); }
   }
   setTimeout(fillVoices,1200);
   try{ window.speechSynthesis.addEventListener('voiceschanged',fillVoices); }catch(e){}
+  function dirHint(){ return S.dir==='bd'?'বাংলা অর্থ → শব্দ, তারপর বাংলা বাক্য → Deutsch বাক্য':'শব্দ → বাংলা অর্থ, তারপর Deutsch বাক্য → বাংলা বাক্য'; }
   // steps for one row
   function steps(r){
     var w=[{t:r.de,l:'de-DE'}]; if(S.bn&&r.bn) w.push({t:r.bn,l:'bn-BD'});
     var sn=[]; if(S.sent&&r.sd) sn.push({t:r.sd,l:'de-DE'}); if(S.sbn&&S.sent&&r.sb) sn.push({t:r.sb,l:'bn-BD'});
+    if(S.dir==='bd'){ w.reverse(); sn.reverse(); }
     var out=[],i;
     if(S.mode==='set'){ var one=w.concat(sn); for(i=0;i<S.n;i++) out=out.concat(one); }
     else { for(i=0;i<S.n;i++) out=out.concat(w); for(i=0;i<S.n;i++) out=out.concat(sn); }
