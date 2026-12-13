@@ -792,7 +792,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 
 <div id="pgPdfPreview" class="page">
   <div class="inner-page-bar"><button class="back-btn" onclick="pdfBack()">←</button><span class="ipb-title">📄 PDF Preview</span></div>
-  <div style="padding:12px 16px;background:var(--navy);border-bottom:1px solid var(--border);"><button class="btn btn-blue btn-full" onclick="printPdfPreview()">🖨️ Save / Print করো</button><button id="pdfEditBtn" class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="pdfEditToggle()">✏️ PDF এডিট করো</button><button id="pdfGrpBtn" class="btn btn-ghost btn-full" style="margin-top:8px;display:none;" onclick="xsTogglePdfGroups()">🏷️ শব্দের দল</button></div>
+  <div style="padding:12px 16px;background:var(--navy);border-bottom:1px solid var(--border);"><button class="btn btn-blue btn-full" onclick="printPdfPreview()">🖨️ Save / Print করো</button><button id="pdfEditBtn" class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="pdfEditToggle()">✏️ PDF এডিট করো</button><button id="pdfImgBtn" class="btn btn-ghost btn-full" style="margin-top:8px;display:none;" onclick="pdfImgToggle()">🖼️ ছবি বাদ দাও</button><button id="pdfEnBtn" class="btn btn-ghost btn-full" style="margin-top:8px;display:none;" onclick="pdfEnToggle()">🇬🇧 English বাদ দাও</button><button id="pdfGrpBtn" class="btn btn-ghost btn-full" style="margin-top:8px;display:none;" onclick="xsTogglePdfGroups()">🏷️ শব্দের দল</button></div>
   <div style="flex:1;overflow-y:auto;background:#fff;"><div id="pdfPreviewContent"></div></div>
 </div>
 
@@ -3283,6 +3283,30 @@ function openPDF(html){
   for(var i=0;i<pages.length;i++) pages[i].setAttribute('data-n', pages.length>1 ? 'পাতা '+(i+1)+' / '+pages.length : '');
   showPage('pgPdfPreview');
 }
+/* PDF: hide/show English column (German + Bengali + sentence only) */
+window._pdfNoEn=false;
+function _pdfEnCol(tb){ var ths=tb.querySelectorAll('thead th'); for(var i=0;i<ths.length;i++){ if(/^\s*english\s*$/i.test(ths[i].textContent)) return i; } return -1; }
+function pdfEnApply(){
+  var pc=document.getElementById('pdfPreviewContent'), btn=document.getElementById('pdfEnBtn'); if(!pc||!btn) return;
+  var tbs=[].slice.call(pc.querySelectorAll('table')), has=false;
+  tbs.forEach(function(tb){
+    var i=_pdfEnCol(tb); if(i<0) return; has=true;
+    [].forEach.call(tb.rows,function(r){ var c=r.cells[i]; if(c) c.style.display=window._pdfNoEn?'none':''; });
+  });
+  btn.style.display=has?'':'none';
+  btn.textContent=window._pdfNoEn?'🇬🇧 English আবার দেখাও':'🇬🇧 English বাদ দাও';
+}
+window._pdfNoImg=false;
+(function(){ var st=document.createElement('style'); st.textContent='#pdfPreviewContent[data-noimg="1"] .gl-e{display:none!important;}#pdfPreviewContent[data-noimg="1"] .gl-has .gl-tx{flex:1 1 auto!important;width:auto!important;padding-right:0!important;}'; document.head.appendChild(st); })();
+function pdfImgApply(){
+  var pc=document.getElementById('pdfPreviewContent'), b=document.getElementById('pdfImgBtn'); if(!pc||!b) return;
+  var has=!!pc.querySelector('.gl-e'); b.style.display=has?'':'none';
+  if(window._pdfNoImg) pc.setAttribute('data-noimg','1'); else pc.removeAttribute('data-noimg');
+  b.textContent=window._pdfNoImg?'🖼️ ছবি আবার দেখাও':'🖼️ ছবি বাদ দাও';
+}
+function pdfImgToggle(){ window._pdfNoImg=!window._pdfNoImg; pdfImgApply(); }
+function pdfEnToggle(){ window._pdfNoEn=!window._pdfNoEn; pdfEnApply(); }
+(function(){ var _o=openPDF; openPDF=window.openPDF=function(h){ _o.apply(this,arguments); try{ pdfEnApply(); pdfImgApply(); }catch(e){} }; })();
 function printPdfPreview(){
   // Top-level window.print() combined with @media print CSS that isolates
   // #pdfPreviewContent — far more reliable across mobile browsers than
