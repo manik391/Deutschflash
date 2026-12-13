@@ -478,6 +478,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
         <div class="hm-hb">নতুন শব্দে নতুন আত্মবিশ্বাস। আজকের practice শুরু করো।</div>
         <div class="hm-go"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
       </div>
+      <div class="hm-card hm-rev" onclick="rvOpen()"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#f8c94c22;">📅</div><div class="hm-ct">Daily Revision</div><div class="hm-cs" id="hmRevS">আজকের review ও ভুল শব্দ</div></div>
       <div class="hm-act">
         <div class="hm-card" onclick="switchTab('library')"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#4361ee22;">📂</div><div class="hm-ct">Library</div><div class="hm-cs">Deck ও শব্দ ভাণ্ডার</div></div>
         <div class="hm-card" onclick="switchTab('progress')"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#2dd4a022;">📈</div><div class="hm-ct">Progress</div><div class="hm-cs">তোমার অগ্রগতি</div></div>
@@ -689,7 +690,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 
 <!-- FLASHCARD -->
 <div id="pgFlash" class="page">
-  <div class="inner-page-bar"><button class="back-btn" onclick="backToDeck()">←</button><span class="ipb-title">📖 Flashcards</span><span style="font-size:13px;color:var(--sub);" id="flashCounter"></span></div>
+  <div class="inner-page-bar"><button class="back-btn" onclick="backToDeck()">←</button><span class="ipb-title">📖 Flashcards</span><span style="font-size:13px;color:var(--sub);" id="flashCounter"></span><button type="button" id="fmBtn" class="fm-btn">🇩🇪</button><div class="fm-menu" id="fmMenu"></div></div>
   <div class="flash-wrap">
     <div class="prog-bar"><div class="prog-fill" id="flashProg" style="background:var(--blue);"></div></div>
     <div class="flip-card" id="flipCard" onclick="flipCard()">
@@ -928,6 +929,8 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
       <button class="dr-item" onclick="drGo('xgShadow()',7)"><span class="dr-ico">🎧</span><span>Shadowing<small>শুনে সাথে সাথে বলো</small></span></button>
     </div>
     <button class="dr-item" onclick="drGo('stOpen()')"><span class="dr-ico">📆</span><span>৪ ঘণ্টার স্টাডি ট্র্যাকার<small>৭–২০ ডিসেম্বর, টিক দাও ও PDF নাও</small></span></button>
+    <button class="dr-item" onclick="drGo('rvOpen()')"><span class="dr-ico">📅</span><span>Daily Revision<small>আজকের review + streak + লক্ষ্য</small></span></button>
+    <button class="dr-item" onclick="drGo('rvOpen(1)')"><span class="dr-ico">📓</span><span>ভুলের খাতা<small>যেসব শব্দে ভুল করেছ শুধু সেগুলো</small></span></button>
     <button class="dr-item" onclick="drGo('grOpen()')"><span class="dr-ico">🔁</span><span>Glossar Repeat<small>Kapitel অনুযায়ী শব্দ + বাক্য বারবার শোনো</small></span></button>
     <button class="dr-item" onclick="drGo('nwOpen()')"><span class="dr-ico">📖</span><span>Netzwerk A1 Kursbuch<small>পাতার 🔊 চেপে অডিও শোনো</small></span></button>
     <button class="dr-item dr-grp" id="drG8" onclick="drToggle(8)" aria-expanded="false"><span class="dr-ico">🎬</span><span style="flex:1;">A1 Sprechen Kurs<small>Video, lock/unlock ও transcript practice</small></span><span class="dr-arr" style="font-size:13px;color:var(--muted);transition:transform .2s;">▼</span></button>
@@ -1358,6 +1361,29 @@ function saveCardEdit(did, cid) {
   openCardModal(dk.id, card.id);
   showToast('✅ কার্ড আপডেট হয়েছে');
 }
+
+/* edit sync: one edit updates the same word everywhere */
+function _nz(t){ return String(t||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function _ovGet(){ try{ return JSON.parse(localStorage.getItem('df_ov')||'{}')||{}; }catch(e){ return {}; } }
+(function(){
+  var _orig=saveCardEdit;
+  saveCardEdit=window.saveCardEdit=function(did,cid){
+    var dk=decks.find(function(d){return d.id===did;}); var card=dk&&dk.cards.find(function(c){return c.id===cid;});
+    var oldDe=card?card.german:''; 
+    var inp=function(i){ var e=document.getElementById(i); return e?e.value.trim():''; };
+    var nv={german:inp('editGer'),bengali:inp('editBn'),english:inp('editEn'),sentence:inp('editSent'),sentenceBn:inp('editSentBn')};
+    _orig.apply(this,arguments);
+    try{
+      if(!card||!nv.german||!nv.bengali) return;
+      var key=_nz(oldDe), n=0;
+      decks.forEach(function(d){ d.cards.forEach(function(c){ if(c!==card && _nz(c.german)===key){ c.german=nv.german;c.bengali=nv.bengali;c.english=nv.english;c.sentence=nv.sentence;c.sentenceBn=nv.sentenceBn;n++; } }); });
+      var ov=_ovGet(), k0=key;
+      Object.keys(ov).forEach(function(k){ if(_nz(ov[k].german)===key) k0=k; });
+      ov[k0]=nv; try{ localStorage.setItem('df_ov',JSON.stringify(ov)); }catch(e){}
+      if(n){ saveLS('df_decks',decks); try{renderHome();renderLibrary();}catch(e){} showToast('🔄 আরও '+n+'টা deck-এও একই শব্দ আপডেট হয়েছে'); }
+    }catch(e){ console.error(e); }
+  };
+})();
 
 function deleteCardConfirm(did, cid) {
   var dk = decks.find(function(d){return d.id===did;});
@@ -2493,7 +2519,7 @@ function renderFlash(dk) {
   document.getElementById('flipFront').innerHTML = front;
   document.getElementById('ttsF').addEventListener('click', function(e){e.stopPropagation();speak(c.german,'de-DE');});
   // Auto-play German pronunciation when the card appears.
-  setTimeout(function(){ speak(c.german,'de-DE'); }, 180);
+  setTimeout(function(){ if(window.flashMode!=='bn') speak(c.german,'de-DE'); }, 180);
   var back = '<div style="display:flex;align-items:center;justify-content:space-between;">';
   back += '<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#4cc9f080;">পিছনে</div>';
   back += '<div style="display:flex;gap:6px;">';
@@ -2591,6 +2617,9 @@ function srsUpdate(c, ok){
   if(!c || typeof c.id==='undefined' || !c.german) return;
   var box = ok ? Math.min(5,(c.box||0)+1) : 1;
   c.box = box;
+  if(!ok){ c.miss=(c.miss||0)+1; c.mist=true; c.mok=0; }
+  else if(c.mist){ c.mok=(c.mok||0)+1; if(c.mok>=2){ c.mist=false; c.mok=0; } }
+  try{ if(window.rvCount) window.rvCount(); }catch(_e){}
   c.due = ok ? Date.now() + SRS_DAYS[box]*86400000 : Date.now();
   saveLS('df_decks', decks);
 }
@@ -9704,7 +9733,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
   function load(){ if(S.data) return S.data; try{ S.data=JSON.parse(document.getElementById('netzwerkData').textContent); }catch(e){ S.data={}; } return S.data; }
   function rowsFor(){
     var d=(load()[String(S.k)])||{}, out=[], q=S.q.trim().toLowerCase();
-    Object.keys(d).forEach(function(c){ if(S.cat!=='Alle'&&S.cat!==c) return; d[c].forEach(function(r){ out.push({de:r[0],bn:r[1],en:r[2],sd:r[3],sb:r[4],c:c}); }); });
+    var ov=_ovGet(); Object.keys(d).forEach(function(c){ if(S.cat!=='Alle'&&S.cat!==c) return; d[c].forEach(function(r){ var o=ov[_nz(r[0])]; out.push(o?{de:o.german,bn:o.bengali,en:o.english,sd:o.sentence,sb:o.sentenceBn,c:c}:{de:r[0],bn:r[1],en:r[2],sd:r[3],sb:r[4],c:c}); }); });
     if(q) out=out.filter(function(r){ return (r.de+' '+r.bn+' '+(r.en||'')).toLowerCase().indexOf(q)>=0; });
     return out;
   }
@@ -9875,6 +9904,109 @@ try{ xhRender(); }catch(e){ console.error(e); }
   }
   window.grOpen=function(){ var o=build(); S.idx=-1; render(); o.classList.add('on'); };
   window.grState=S;
+})();
+</script>
+<script>
+// ── Daily Revision + ভুলের খাতা + Flashcard display modes ──
+(function(){
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function yest(){ var d=new Date(Date.now()-86400000); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  var R={d:'',n:0,goal:20,streak:0,last:''};
+  try{ var q=JSON.parse(localStorage.getItem('df_rev')||'null'); if(q) for(var k in q) R[k]=q[k]; }catch(e){}
+  function sv(){ try{ localStorage.setItem('df_rev',JSON.stringify(R)); }catch(e){} }
+  function roll(){ if(R.d!==today()){ R.d=today(); R.n=0; sv(); } if(R.last&&R.last!==today()&&R.last!==yest()&&R.streak){ R.streak=0; sv(); } }
+  window.rvCount=function(){ roll(); R.n++; if(R.n===R.goal){ if(R.last!==today()){ R.streak=(R.last===yest()?R.streak:0)+1; R.last=today(); } try{ showToast('🔥 আজকের লক্ষ্য পূর্ণ! Streak: '+R.streak+' দিন'); }catch(e){} } sv(); try{ rvHome(); }catch(e){} };
+  function all(){ var o=[]; (window.decks||[]).forEach(function(dk){ (dk.cards||[]).forEach(function(c){ if(c&&c.german) o.push(c); }); }); return o; }
+  function dueL(){ var n=Date.now(); return all().filter(function(c){ return c.due&&c.due<=n; }); }
+  function mistL(){ return all().filter(function(c){ return c.mist; }); }
+  function shuf(a){ return a.slice().sort(function(){ return Math.random()-.5; }); }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  window.rvHome=function(){ roll(); var e=document.getElementById('hmRevS'); if(!e) return; var d=dueL().length, m=mistL().length; e.textContent=(R.streak?'🔥'+R.streak+' · ':'')+'আজ '+R.n+'/'+R.goal+(d?' · '+d+' due':'')+(m?' · '+m+' ভুল':''); };
+  function css(){ if(document.getElementById('rvCss')) return; var st=document.createElement('style'); st.id='rvCss';
+    st.textContent='.hm-rev{grid-column:1/-1;margin-bottom:10px;}.hm-rev{display:block;}'
+    +'#rvOv{position:fixed;inset:0;z-index:141;background:var(--bg);display:none;flex-direction:column;}#rvOv.on{display:flex;}'
+    +'#rvTop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0;}'
+    +'#rvTop .bk{width:38px;height:38px;border-radius:13px;background:rgba(127,140,255,.14);border:0;color:var(--text);font-size:18px;cursor:pointer;}#rvTop b{font-size:16px;font-weight:900;color:var(--text);flex:1;}'
+    +'#rvBody{flex:1;overflow:auto;padding:14px 14px 40px;-webkit-overflow-scrolling:touch;}'
+    +'.rv-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}.rv-st{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;}.rv-st .v{font-size:26px;font-weight:900;color:var(--text);}.rv-st .l{font-size:11.5px;color:var(--sub);margin-top:2px;font-weight:700;}'
+    +'.rv-goal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px;}.rv-goal .h{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--text);margin-bottom:9px;}'
+    +'.rv-bar{height:10px;border-radius:6px;background:var(--navy);overflow:hidden;}.rv-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4361ee,#2dd4a0);transition:width .5s;}'
+    +'.rv-chips{display:flex;gap:7px;margin-top:12px;}.rv-chip{flex:1;padding:9px 0;border-radius:12px;border:1px solid var(--borderL);background:var(--navy);color:var(--sub);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;}.rv-chip.on{background:#4361ee;color:#fff;border-color:#4361ee;}'
+    +'.rv-btn{width:100%;height:52px;border-radius:16px;border:0;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;margin-bottom:10px;}'
+    +'.rv-go{background:linear-gradient(135deg,#4361ee,#7c5cfc);color:#fff;box-shadow:0 8px 18px rgba(90,80,230,.35);}.rv-go:disabled{opacity:.45;box-shadow:none;}'
+    +'.rv-nb{background:var(--card);color:var(--text);border:1px solid var(--borderL)!important;}'
+    +'.rv-sub{font-size:12px;color:var(--sub);text-align:center;margin:-2px 0 12px;}'
+    +'.rv-w{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:8px;}.rv-w .t{flex:1;min-width:0;}.rv-w .g{font-size:15px;font-weight:900;color:var(--text);}.rv-w .b{font-size:13px;color:var(--green);font-weight:700;margin-top:2px;}.rv-w .m{font-size:10.5px;color:var(--muted);margin-top:3px;font-weight:800;}'
+    +'.rv-w button{width:38px;height:38px;border-radius:12px;border:0;cursor:pointer;font-size:15px;flex-shrink:0;}.rv-w .ok{background:#2dd4a022;color:#2dd4a0;}.rv-w .sp{background:#4361ee22;color:#7f8cff;}'
+    +'.fm-bar{display:flex;gap:7px;padding:2px 16px 12px;}.fm-chip{flex:1;padding:9px 4px;border-radius:12px;border:1px solid var(--borderL);background:var(--card);color:var(--sub);font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;}.fm-chip.on{background:linear-gradient(135deg,#4361ee,#7c5cfc);color:#fff;border-color:transparent;box-shadow:0 5px 12px rgba(90,80,230,.3);}'
+    +'.fm-q{font-size:30px;font-weight:900;color:var(--text);text-align:center;line-height:1.25;font-family:var(--display);}.fm-big{width:92px;height:92px;border-radius:50%;border:0;background:linear-gradient(135deg,#4361ee,#7c5cfc);color:#fff;font-size:38px;cursor:pointer;box-shadow:0 10px 24px rgba(90,80,230,.4);}'
+    +'.fm-btn{margin-left:10px;border:1px solid var(--borderL);background:var(--card);border-radius:10px;padding:5px 9px;font-size:16px;cursor:pointer;color:var(--text);}.inner-page-bar{position:relative;}.fm-menu{display:none;position:absolute;right:12px;top:100%;z-index:60;background:var(--card);border:1px solid var(--borderL);border-radius:14px;padding:6px;box-shadow:0 10px 30px #0008;min-width:150px;}.fm-menu.on{display:block;}.fm-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font-weight:800;font-size:14px;padding:10px 12px;border-radius:9px;cursor:pointer;}.fm-menu button.on{background:#4361ee33;color:#fff;}.fm-ger{display:flex;align-items:center;justify-content:center;gap:10px;background:#2dd4a012;border:1px solid #2dd4a033;border-radius:12px;padding:6px;margin-bottom:6px;}.fm-ger b{font-size:19px;font-weight:900;color:var(--text);font-family:var(--display);}.fm-ger button{background:#4361ee22;border:1.5px solid #4361ee44;border-radius:9px;padding:5px 10px;font-size:14px;cursor:pointer;color:var(--blue);}';
+    document.head.appendChild(st); }
+  var view='hub', size=null;
+  function build(){ var o=document.getElementById('rvOv'); if(o) return o; css(); o=document.createElement('div'); o.id='rvOv';
+    o.innerHTML='<div id="rvTop"><button class="bk" type="button" id="rvBk">←</button><b id="rvT"></b></div><div id="rvBody"></div>'; document.body.appendChild(o);
+    document.getElementById('rvBk').onclick=function(){ if(view==='nb'){ view='hub'; render(); } else o.classList.remove('on'); };
+    document.getElementById('rvBody').onclick=function(e){ var t=e.target.closest('button'); if(!t) return;
+      if(t.dataset.sz){ size=t.dataset.sz==='all'?9999:+t.dataset.sz; if(size!==9999){ R.goal=size; sv(); } render(); }
+      else if(t.dataset.go){ start(); }
+      else if(t.dataset.nb){ view='nb'; render(); }
+      else if(t.dataset.prac){ practiceMist(); }
+      else if(t.dataset.sp){ var c=findC(t.dataset.sp); if(c) speak(c.german,'de-DE'); }
+      else if(t.dataset.ok){ var c2=findC(t.dataset.ok); if(c2){ c2.mist=false; c2.mok=0; saveLS('df_decks',decks); render(); rvHome(); } }
+      else if(t.dataset.clr){ if(confirm('ভুলের খাতার সব শব্দ মুছে ফেলবে?')){ all().forEach(function(c){ c.mist=false; c.mok=0; }); saveLS('df_decks',decks); render(); rvHome(); } }
+    };
+    return o; }
+  function findC(id){ var r=null; all().some(function(c){ if(String(c.id)===String(id)){ r=c; return true; } }); return r; }
+  function pickSession(n){ var mi=shuf(mistL()), du=shuf(dueL()), seen={}, out=[];
+    mi.concat(du).forEach(function(c){ if(!seen[c.id]&&out.length<n){ seen[c.id]=true; out.push(c); } });
+    if(out.length<n){ var rest=all().filter(function(c){ return !seen[c.id]; }).sort(function(a,b){ return (a.box||0)-(b.box||0)||Math.random()-.5; }); rest.forEach(function(c){ if(out.length<n){ seen[c.id]=true; out.push(c); } }); }
+    return out; }
+  function start(){ var n=size||R.goal||20; var pk=pickSession(n); if(pk.length<2){ showToast('কমপক্ষে ২টি card লাগবে'); return; }
+    document.getElementById('rvOv').classList.remove('on');
+    startTest({id:'__rev__',name:'Daily Revision',emoji:'📅',color:'#4361ee',cards:shuf(pk),pool:all()},'normal'); }
+  function practiceMist(){ var m=mistL(); if(m.length<2){ showToast('কমপক্ষে ২টি ভুল শব্দ দরকার'); return; }
+    document.getElementById('rvOv').classList.remove('on');
+    startTest({id:'__mist__',name:'ভুলের খাতা',emoji:'📓',color:'#f25c7a',cards:shuf(m),pool:all()},'normal'); }
+  function render(){ roll(); var b=document.getElementById('rvBody'), T=document.getElementById('rvT'), h='';
+    if(view==='hub'){ T.textContent='📅 Daily Revision'; var d=dueL().length, m=mistL().length, sz=size||R.goal, pc=Math.min(100,Math.round(R.n/Math.max(1,R.goal)*100)), cnt=Math.min(sz===9999?all().length:sz, all().length);
+      h+='<div class="rv-stats"><div class="rv-st"><div class="v">🔥 '+R.streak+'</div><div class="l">দিনের streak</div></div><div class="rv-st"><div class="v">📅 '+d+'</div><div class="l">আজ review বাকি</div></div></div>';
+      h+='<div class="rv-goal"><div class="h"><span>🎯 আজকের লক্ষ্য</span><span>'+R.n+' / '+R.goal+'</span></div><div class="rv-bar"><i style="width:'+pc+'%"></i></div>'
+        +'<div class="rv-chips">'+[[10,'১০'],[20,'২০'],[50,'৫০'],['all','সব']].map(function(x){ var v=x[0]==='all'?9999:x[0]; return '<button type="button" class="rv-chip'+((size||R.goal)===v?' on':'')+'" data-sz="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div></div>';
+      h+='<button type="button" class="rv-btn rv-go" data-go="1"'+(all().length<2?' disabled':'')+'>▶ Revision শুরু করো ('+cnt+' card)</button>';
+      h+='<div class="rv-sub">আগে ভুল শব্দ, তারপর due, তারপর কম-শেখা শব্দ থেকে নেওয়া হয়</div>';
+      h+='<button type="button" class="rv-btn rv-nb" data-nb="1">📓 ভুলের খাতা খোলো ('+m+')</button>';
+    } else { T.textContent='📓 ভুলের খাতা'; var L=mistL().sort(function(a,b){ return (b.miss||0)-(a.miss||0); });
+      h+='<button type="button" class="rv-btn rv-go" data-prac="1"'+(L.length<2?' disabled':'')+'>▶ ভুল শব্দগুলো প্র্যাকটিস ('+L.length+')</button>';
+      h+='<div class="rv-sub">কোনো শব্দ পরপর ২ বার ঠিক বললে নিজে খাতা থেকে বাদ যায়</div>';
+      h+=L.map(function(c){ return '<div class="rv-w"><button class="sp" type="button" data-sp="'+esc(c.id)+'">🔊</button><div class="t"><div class="g">'+esc(c.german)+'</div><div class="b">'+esc(c.bengali)+'</div><div class="m">ভুল '+(c.miss||1)+' বার</div></div><button class="ok" type="button" data-ok="'+esc(c.id)+'" aria-label="শিখে গেছি">✓</button></div>'; }).join('')||'<div style="text-align:center;color:var(--muted);padding:50px 10px;">🎉 কোনো ভুল শব্দ নেই।<br><small>Test বা Learn-এ ভুল করলে এখানে জমবে।</small></div>';
+      if(L.length) h+='<button type="button" class="rv-btn rv-nb" style="margin-top:8px;" data-clr="1">🗑 সব মুছে ফেলো</button>'; }
+    b.innerHTML=h; }
+  window.rvOpen=function(nb){ var o=build(); view=nb?'nb':'hub'; size=null; render(); o.classList.add('on'); };
+  // ── Flashcard display modes ──
+  window.flashMode='de'; try{ window.flashMode=localStorage.getItem('df_fmode')||'de'; }catch(e){}
+  function gerHtml(c){ var a=c.german.split(' ')[0], ha=(a==='der'||a==='die'||a==='das'); var col=ha?acol(a):'var(--text)'; return '<div class="fm-ger"><b>'+(ha?'<span style="color:'+col+'">'+esc(a)+'</span> '+esc(c.german.slice(a.length+1)):esc(c.german))+'</b><button type="button" class="fm-sp">🔊</button></div>'; }
+  var FM=[['de','🇩🇪','জার্মান'],['bn','🇧🇩','বাংলা'],['ls','🎧','শুনে']];
+  function bar(){ css(); var b=document.getElementById('fmBtn'),m=document.getElementById('fmMenu'); if(!b||!m) return;
+    var cur=FM.filter(function(x){return x[0]===window.flashMode;})[0]||FM[0]; b.textContent=cur[1];
+    m.innerHTML=FM.map(function(x){ return '<button type="button" data-fm="'+x[0]+'"'+(x[0]===cur[0]?' class="on"':'')+'>'+x[1]+' '+x[2]+'</button>'; }).join('');
+    b.onclick=function(e){ e.stopPropagation(); m.classList.toggle('on'); };
+    m.onclick=function(e){ e.stopPropagation(); var t=e.target.closest('[data-fm]'); if(!t) return; window.flashMode=t.dataset.fm; try{ localStorage.setItem('df_fmode',window.flashMode); }catch(_){} m.classList.remove('on'); try{ window.speechSynthesis.cancel(); }catch(_){} renderFlash(); };
+    if(!window._fmDoc){ window._fmDoc=1; document.addEventListener('click',function(){ var x=document.getElementById('fmMenu'); if(x) x.classList.remove('on'); }); } }
+  var _rf=window.renderFlash;
+  window.renderFlash=function(dk){ _rf.apply(this,arguments); try{
+    bar(); var m=window.flashMode; var fc=document.getElementById('flipCard'); if(fc) fc.style.aspectRatio=''; if(m==='de') return;
+    dk=dk||decks.find(function(d){return d.id===activeDeckId;}); var c=dk.cards[flashIdx]; if(!c) return;
+    var f=document.getElementById('flipFront');
+    var tapHint='<div style="position:absolute;bottom:13px;font-size:11px;color:var(--muted);">👆 ট্যাপ করুন</div>';
+    if(m==='bn'){ f.innerHTML='<div style="font-size:10px;letter-spacing:2px;position:absolute;top:13px;right:15px;color:var(--muted);">বাংলা → জার্মান</div><div class="fm-q">'+esc(c.bengali)+'</div>'+(c.english?'<div style="font-size:13px;color:var(--sub);margin-top:10px;">'+esc(c.english)+'</div>':'')+tapHint; }
+    else { f.innerHTML='<div style="font-size:10px;letter-spacing:2px;position:absolute;top:13px;right:15px;color:var(--muted);">শুনে চেনো</div><button type="button" class="fm-big" id="fmPlay">🔊</button><div style="font-size:12px;color:var(--sub);margin-top:14px;">শুনে অর্থ মনে করো</div>'+tapHint;
+      var pb=document.getElementById('fmPlay'); pb.addEventListener('click',function(e){ e.stopPropagation(); speak(c.german,'de-DE'); }); }
+    var bk=document.getElementById('flipBack'); if(m==='bn'){ var mr=bk.querySelector('.meanings-row'); if(mr) mr.innerHTML=gerHtml(c).replace('class="fm-ger"','class="fm-ger" style="flex:1;margin:0;padding:14px 10px;"'); } else { var lb=bk.firstElementChild&&bk.firstElementChild.firstElementChild; if(lb){ lb.style.cssText='font-size:inherit;letter-spacing:0;text-transform:none;color:inherit;'; lb.innerHTML=gerHtml(c).replace('class="fm-ger"','class="fm-ger" style="margin:0;padding:3px 8px;gap:6px;"'); } }
+    var sp=bk.querySelector('.fm-sp'); if(sp) sp.addEventListener('click',function(e){ e.stopPropagation(); speak(c.german,'de-DE'); });
+  }catch(e){ console.error(e); } };
+  // home card refresh
+  var _st=window.switchTab; if(typeof _st==='function'){ window.switchTab=function(t){ var r=_st.apply(this,arguments); try{ if(t==='home') rvHome(); }catch(_){} return r; }; }
+  document.addEventListener('DOMContentLoaded',function(){ setTimeout(rvHome,300); });
 })();
 </script>
 <script>
