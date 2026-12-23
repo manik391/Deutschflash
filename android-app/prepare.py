@@ -35,5 +35,18 @@ def android():
     run = os.environ.get('GITHUB_RUN_NUMBER', '1')
     wr(g, re.sub(r'versionCode \d+', 'versionCode ' + run, rd(g)))
     sub(g, 'versionName "1.0"', 'versionName "1.' + run + '"')
+    # sign with the kept key explicitly, so every build has the same signature
+    wr(g, rd(g) + """
+android {
+    signingConfigs {
+        debug {
+            storeFile file(System.getenv('HOME') + '/df-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+}
+""")
 
 {'www': www, 'android': android}[sys.argv[1]]()
