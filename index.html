@@ -931,6 +931,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
     <button class="dr-item" onclick="drGo('stOpen()')"><span class="dr-ico">📆</span><span>৪ ঘণ্টার স্টাডি ট্র্যাকার<small>৭–২০ ডিসেম্বর, টিক দাও ও PDF নাও</small></span></button>
     <button class="dr-item" onclick="drGo('rvOpen()')"><span class="dr-ico">📅</span><span>Daily Revision<small>আজকের review + streak + লক্ষ্য</small></span></button>
     <button class="dr-item" onclick="drGo('rvOpen(1)')"><span class="dr-ico">📓</span><span>ভুলের খাতা<small>যেসব শব্দে ভুল করেছ শুধু সেগুলো</small></span></button>
+    <button class="dr-item" onclick="drGo('wtOpen()')"><span class="dr-ico">🔢</span><span>Wortschatz-Test<small>চিনি / চিনি না · আনুমানিক শব্দসংখ্যা মাপো</small></span></button>
     <button class="dr-item" onclick="drGo('grOpen()')"><span class="dr-ico">🔁</span><span>Glossar Repeat<small>Kapitel অনুযায়ী শব্দ + বাক্য বারবার শোনো</small></span></button>
     <button class="dr-item" onclick="drGo('nwOpen()')"><span class="dr-ico">📖</span><span>Netzwerk A1 Kursbuch<small>পাতার 🔊 চেপে অডিও শোনো</small></span></button>
     <button class="dr-item dr-grp" id="drG8" onclick="drToggle(8)" aria-expanded="false"><span class="dr-ico">🎬</span><span style="flex:1;">A1 Sprechen Kurs<small>Video, lock/unlock ও transcript practice</small></span><span class="dr-arr" style="font-size:13px;color:var(--muted);transition:transform .2s;">▼</span></button>
@@ -10452,6 +10453,92 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var o=doc
     openPDF(h);
   };
   window.addEventListener('storage',function(){});
+})();
+</script>
+
+<script>
+/* Wortschatz-Test: yes/no vocabulary-size estimate with pseudo-words */
+(function(){
+  var BANDS=[
+   {n:'১–১,০০০',size:1000,w:['Haus','gehen','wichtig','Zeit','Frage','sehen','Arbeit','kurz','bekommen','Stadt','später','Freund']},
+   {n:'১,০০০–২,০০০',size:1000,w:['Erfolg','Fenster','vergessen','Meinung','Ergebnis','ruhig','Entscheidung','Beziehung','erklären','Gesellschaft','Strecke','nützlich']},
+   {n:'২,০০০–৪,০০০',size:2000,w:['Verhandlung','Gewitter','bestrafen','Vorschlag','gelegentlich','Landwirtschaft','Spielraum','aufmerksam','Schlucht','ausnutzen','Kaufmann','Verbraucher']},
+   {n:'৪,০০০–৮,০০০',size:4000,w:['Besatzung','verkünden','Zeitgenosse','Handwerk','kläglich','Bürgschaft','Schiedsrichter','entgleisen','ergiebig','Fürsprache','Kolonne','Gewerkschaft']},
+   {n:'৮,০০০–১৬,০০০',size:8000,w:['Zaunkönig','verschmitzt','Rinnsal','Pfründe','Kümmel','Gebälk','versiegeln','Habseligkeiten','ranzig','Scharnier','Wehmut','Fährmann']},
+   {n:'১৬,০০০–৩২,০০০',size:16000,w:['Hagebutte','Gischt','Schemel','Kauz','Fuhrwerk','bräsig','Zwinger','Mühsal','Wetzstein','Ödnis','Gesindel','Drechsler']},
+   {n:'৩২,০০০–৬৪,০০০',size:32000,w:['Gestade','Kimme','Sparren','Zuber','Tünche','Barchent','Gesims','Lunte','Bohle','Hagestolz','Fron','Kolkrabe']}
+  ];
+  var FAKE=['Prolzig','Kwistern','Fleberung','Dorbelt','Mansperte','Zwarmen','Quentig','Fobelung','Glurmig','Hintschaft','Verklaupen','Brenzelte','Schnorpfen','Klantern','Wuchtelmut','Stronzig','Gewarsel','Plisterung','Ablommen','Drombeln'];
+  var XTRA=[
+   'das Kind,das Land,die Woche,das Wasser,das Geld,der Tag,die Mutter,die Straße,essen,trinken,kaufen,schreiben,lesen,gut,neu,alt,groß,klein,das Auto,das Buch,die Schule,die Familie,spielen,wohnen',
+   'die Aufgabe,der Gedanke,die Möglichkeit,die Verbindung,der Vergleich,die Umgebung,die Erfahrung,der Eindruck,beweisen,behaupten,erreichen,verbessern,verhindern,vorstellen,gefährlich,zufrieden,ähnlich,deutlich,selbstverständlich,die Absicht,der Anspruch,die Forschung,die Wirtschaft,die Verantwortung',
+   'der Umweltschutz,das Einkommen,der Zuschauer,das Abkommen,die Bevölkerung,die Beschwerde,das Vorurteil,die Gelegenheit,abschaffen,vorbeugen,zurückhalten,ermitteln,anstrengend,zuverlässig,vorsichtig,gründlich,die Nachbarschaft,die Prüfung,die Unterkunft,der Wohlstand,die Zustimmung,die Kündigung,der Mietvertrag,der Staatsanwalt',
+   'die Fahrlässigkeit,die Verjährung,die Brandung,das Anwesen,die Ahnung,verwerfen,verhöhnen,abwägen,beschlagnahmen,unerbittlich,abtrünnig,der Hinterbliebene,die Schlichtung,der Vorstoß,der Umschwung,die Beteuerung,der Anwärter,die Rüstung,das Gefolge,die Zunft,die Bedrängnis,der Erlass,der Gönner,anrüchig',
+   'der Bernstein,der Kiebitz,die Sense,verkümmern,verheddern,das Geröll,der Wagemut,der Gefährte,das Gerümpel,verwahrlosen,der Schnörkel,die Anhöhe,der Marder,der Nebelschwaden,verzagt,behäbig,die Wanderdüne,der Kutter,der Weiher,der Pranger,die Fuchtel,der Wegelagerer,das Kleinod,der Tagelöhner',
+   'die Schlehe,der Dachs,die Nachtigall,der Dreschflegel,die Hechel,der Mistkäfer,die Flaute,das Käuzchen,der Lattenzaun,das Brachland,der Köhler,die Pottasche,die Spelze,der Weberknecht,die Kohlmeise,das Reisig,die Kiepe,die Heugabel,der Windfang,der Eisvogel,die Brombeere,der Zaster,der Gaul,der Tuchmacher',
+   'die Hippe,die Schindel,der Pfühl,der Spund,die Krempe,die Kutte,der Falz,die Sichel,der Mörser,der Webstuhl,die Gaffel,der Anger,der Wiedehopf,das Rebhuhn,der Zwirn,das Vlies,die Kelter,die Rispe,die Dolde,das Wams,die Gamasche,der Kien,der Mostrich,der Pökel'];
+  var XFAKE='die Blorke,der Spandel,Kriemen,die Fastung,das Trunsel,Wirgeln,Hastlig,Plembig,die Gnatzung,der Sorbitz,der Dräbel,die Lofterei,Quarmig,Zindern,Mäuchtig,die Schwabelung,der Hornack,Fretzen,die Glaubnis,Knurpfen,Verdrelmen,Austrunsen,die Pfennigkeit,Rontig,das Salbernis,die Wegeltung'.split(',');
+  var ART={};
+  'der:Freund,Erfolg,Vorschlag,Spielraum,Kaufmann,Verbraucher,Zeitgenosse,Schiedsrichter,Zaunkönig,Kümmel,Fährmann,Schemel,Kauz,Zwinger,Wetzstein,Drechsler,Sparren,Zuber,Barchent,Hagestolz,Kolkrabe,Wuchtelmut,Dorbelt;die:Zeit,Frage,Arbeit,Stadt,Meinung,Entscheidung,Beziehung,Gesellschaft,Strecke,Verhandlung,Landwirtschaft,Schlucht,Besatzung,Bürgschaft,Fürsprache,Kolonne,Gewerkschaft,Pfründe,Habseligkeiten,Wehmut,Hagebutte,Gischt,Mühsal,Ödnis,Kimme,Tünche,Lunte,Bohle,Fron,Fleberung,Fobelung,Hintschaft,Plisterung,Mansperte,Brenzelte;das:Haus,Fenster,Ergebnis,Gewitter,Handwerk,Rinnsal,Gebälk,Scharnier,Fuhrwerk,Gesindel,Gestade,Gesims,Gewarsel'.split(';').forEach(function(g){ var p=g.split(':'); p[1].split(',').forEach(function(w){ ART[w]=p[0]; }); });
+  function addX(str){ return str.split(',').map(function(x){ var m=x.match(/^(der|die|das) (.+)$/); if(m){ ART[m[2]]=m[1]; return m[2]; } return x; }); }
+  BANDS.forEach(function(b,i){ b.x=addX(XTRA[i]); });
+  var FX=addX(XFAKE.join(','));
+  FAKE=FAKE.concat(FX);
+  function used(){ try{ return JSON.parse(localStorage.getItem('df_wt_used')||'[]')||[]; }catch(e){ return []; } }
+  function pick(pool,n,u){ var fresh=shuffle(pool.filter(function(w){ return u.indexOf(w)<0; })); var out=fresh.slice(0,n);
+    if(out.length<n){ var rest=shuffle(pool.filter(function(w){ return out.indexOf(w)<0; })); out=out.concat(rest.slice(0,n-out.length)); }
+    return out; }
+  function disp(w){ return ART[w]?'<span class="wt-a wt-'+ART[w]+'">'+ART[w]+'</span> '+w:w; }
+  var T=[],I=0,A=[],NF=20;
+  function el(id){return document.getElementById(id);}
+  function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
+  function css(){ if(el('wtCss')) return; var st=document.createElement('style'); st.id='wtCss';
+    st.textContent='#wtOv{position:fixed;inset:0;z-index:141;background:var(--bg);display:none;flex-direction:column;}#wtOv.on{display:flex;}'
+    +'#wtTop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0;}'
+    +'#wtTop .bk{width:38px;height:38px;border-radius:13px;background:rgba(127,140,255,.14);border:0;color:var(--text);font-size:18px;cursor:pointer;}#wtTop b{font-size:16px;font-weight:900;color:var(--text);flex:1;}'
+    +'#wtBody{flex:1;overflow:auto;padding:16px 16px 60px;}'
+    +'.wt-c{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px;color:var(--text);font-size:13.5px;line-height:1.6;}'
+    +'.wt-big{font-size:38px;font-weight:800;text-align:center;color:var(--text);margin:46px 0 40px;overflow-wrap:anywhere;line-height:1.25;letter-spacing:.2px;font-family:"Nunito","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;}.wt-a{font-weight:900;}.wt-der{color:#5b8cff;}.wt-die{color:#ff6b8a;}.wt-das{color:#2dd4a0;}'
+    +'.wt-bar{height:8px;border-radius:9px;background:var(--navy);overflow:hidden;margin-bottom:6px;}.wt-bar i{display:block;height:100%;background:linear-gradient(90deg,#4361ee,#7c5cfc);}'
+    +'.wt-row{display:flex;gap:12px;}.wt-row button{flex:1;padding:18px 8px;border-radius:18px;border:0;font-size:16px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;}'
+    +'.wt-y{background:linear-gradient(135deg,#1fb98a,#2dd4a0);}.wt-no{background:linear-gradient(135deg,#e0546f,#f25c7a);}'
+    +'.wt-go{width:100%;padding:16px;border-radius:16px;border:0;background:linear-gradient(135deg,#4361ee,#7c5cfc);color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:4px;}'
+    +'.wt-res{text-align:center;font-size:46px;font-weight:900;color:var(--text);margin:6px 0 2px;}.wt-sub{text-align:center;color:var(--sub);font-size:13px;margin-bottom:12px;}'
+    +'.wt-br{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px;color:var(--sub);}.wt-br span:first-child{width:88px;flex:none;}.wt-br .wt-bar{flex:1;margin:0;}.wt-br span:last-child{width:34px;text-align:right;flex:none;}';
+    document.head.appendChild(st); }
+  function ov(){ css(); var o=el('wtOv'); if(!o){ o=document.createElement('div'); o.id='wtOv'; o.innerHTML='<div id="wtTop"><button class="bk" onclick="wtClose()">←</button><b>🔢 Wortschatz-Test</b></div><div id="wtBody"></div>'; document.body.appendChild(o); } return o; }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function last(){ try{ return JSON.parse(localStorage.getItem('df_wt')||'null'); }catch(e){ return null; } }
+  function intro(){
+    var l=last(), h='<div class="wt-c"><b>কীভাবে কাজ করে?</b><br>একটা একটা করে জার্মান শব্দ দেখাবে। শব্দের <b>অর্থ জানলে</b> "চিনি", না জানলে "চিনি না" চাপো। অনুমান করে "চিনি" চেপো না।<br><br>⚠️ কিছু শব্দ <b>ভুয়া</b> (জার্মানের মতো দেখতে কিন্তু আসলে নেই)। ওগুলোতে "চিনি" চাপলে ফল থেকে নম্বর কাটা যায়।<br><br>মোট '+bn(BANDS.length*12+20)+'টা শব্দ, প্রায় ৩–৪ মিনিট।</div>';
+    if(l) h+='<div class="wt-c">আগের ফল: <b>প্রায় '+bn(l.est)+' শব্দ</b> · '+l.lv+' · '+l.d+'</div>';
+    h+='<button class="wt-go" onclick="wtStart()">▶ টেস্ট শুরু করো</button><div class="wt-c" style="margin-top:12px;font-size:12px;color:var(--sub);">ℹ️ এটা মোটামুটি অনুমান। শব্দগুলো অ্যাপের ভেতরের একটা আনুমানিক ফ্রিকোয়েন্সি-ভাগ থেকে নেওয়া, কোনো অফিশিয়াল তালিকা নয়। ফল কয়েক শ\' এদিক-ওদিক হতে পারে।</div>';
+    el('wtBody').innerHTML=h; }
+  window.wtOpen=function(){ ov().classList.add('on'); intro(); };
+  window.wtClose=function(){ try{ speechSynthesis.cancel(); }catch(e){} var o=el('wtOv'); if(o) o.classList.remove('on'); };
+  window.wtStart=function(){ T=[]; var u=used(), nu=[];
+    BANDS.forEach(function(b,bi){ var pool=b.w.concat(b.x), fr=pool.filter(function(w){return u.indexOf(w)<0;}); if(fr.length<12) u=u.filter(function(w){ return pool.indexOf(w)<0; });
+      b.cur=pick(pool,12,u); b.cur.forEach(function(w){ T.push({w:w,b:bi}); nu.push(w); }); });
+    var fpool=FAKE, ffr=fpool.filter(function(w){return u.indexOf(w)<0;}); if(ffr.length<20) u=u.filter(function(w){ return fpool.indexOf(w)<0; });
+    pick(fpool,20,u).forEach(function(w){ T.push({w:w,b:-1}); nu.push(w); }); NF=20;
+    try{ localStorage.setItem('df_wt_used',JSON.stringify(u.concat(nu))); }catch(e){}
+    shuffle(T); I=0; A=[]; show(); };
+  function show(){
+    if(I>=T.length) return result();
+    var pct=Math.round(I/T.length*100);
+    el('wtBody').innerHTML='<div class="wt-bar"><i style="width:'+pct+'%"></i></div><div style="text-align:center;font-size:12px;color:var(--sub);">'+bn(I+1)+' / '+bn(T.length)+'</div><div class="wt-big" id="wtW">'+disp(T[I].w)+'</div><div class="wt-row"><button class="wt-no" onclick="wtAns(0)">❌ চিনি না</button><button class="wt-y" onclick="wtAns(1)">✅ চিনি</button></div>'; fit(); }
+  function fit(){ var e=el('wtW'); if(!e) return; var n=e.textContent.length; e.style.fontSize=Math.max(24,Math.min(42,Math.floor(560/Math.max(n,8))))+'px'; }
+  window.wtAns=function(y){ A[I]=y; I++; show(); };
+  function result(){
+    var hit=BANDS.map(function(){return 0;}), fa=0;
+    T.forEach(function(t,i){ if(t.b<0){ if(A[i]) fa++; } else if(A[i]) hit[t.b]++; });
+    var f=Math.min(0.9,fa/NF), est=0, rows='';
+    BANDS.forEach(function(b,bi){ var h=hit[bi]/b.cur.length, c=Math.max(0,(h-f)/(1-f)); est+=c*b.size; rows+='<div class="wt-br"><span>'+b.n+'</span><div class="wt-bar"><i style="width:'+Math.round(h*100)+'%"></i></div><span>'+bn(hit[bi])+'/'+bn(b.cur.length)+'</span></div>'; });
+    est=Math.round(est/50)*50;
+    var lv=est<800?'A1':est<1500?'A2':est<3000?'B1':est<6000?'B2':est<12000?'C1':'C2+';
+    var note=fa>=6?'⚠️ ভুয়া শব্দে '+bn(fa)+'বার "চিনি" চেপেছ, তাই ফল কম নির্ভরযোগ্য। সৎভাবে আবার দিয়ে দেখো।':fa>=3?'ভুয়া শব্দে '+bn(fa)+'বার "চিনি" চেপেছ, তাই কিছু নম্বর কাটা হয়েছে।':'ভুয়া শব্দ '+bn(20-fa)+'টা ঠিকই ধরেছ ✅';
+    var d=new Date().toLocaleDateString('bn-BD'); try{ localStorage.setItem('df_wt',JSON.stringify({est:est,lv:lv,d:d})); }catch(e){}
+    el('wtBody').innerHTML='<div class="wt-res">≈ '+bn(est)+'</div><div class="wt-sub">আনুমানিক জার্মান শব্দসংখ্যা · স্তর প্রায় <b>'+lv+'</b></div><div class="wt-c"><b>শব্দ-ভাগ অনুযায়ী (কতগুলো চিনেছ):</b>'+rows+'</div><div class="wt-c">'+note+'</div><button class="wt-go" onclick="wtStart()">🔁 আবার দাও</button><button class="wt-go" style="background:var(--card);color:var(--text);border:1px solid var(--border);" onclick="wtClose()">✕ বন্ধ করো</button>'; }
 })();
 </script>
 </body>
