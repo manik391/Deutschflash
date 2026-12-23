@@ -1,7 +1,6 @@
 # Builds android-app/www from the website files and patches the generated Android project.
 import os, re, shutil, sys, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-SITE = 'https://manik391.github.io/Deutschflash/netzwerk/'
 
 def rd(p): return open(p, encoding='utf-8').read()
 def wr(p, s): open(p, 'w', encoding='utf-8').write(s)
@@ -10,10 +9,8 @@ def sub(p, old, new):
 
 def www():
     w = os.path.join(HERE, 'www'); shutil.rmtree(w, ignore_errors=True)
-    # videos are streamed from the website, so the APK stays small
-    shutil.copytree(os.path.join(ROOT, 'netzwerk'), os.path.join(w, 'netzwerk'), ignore=shutil.ignore_patterns('*.mp4'))
-    for f in glob.glob(os.path.join(w, 'netzwerk', '*.html')):
-        wr(f, re.sub(r'"(k\d+_v\w+\.mp4)"', lambda m: '"' + SITE + m.group(1) + '"', rd(f)))
+    # the whole reader, videos included, goes into the APK so it works offline
+    shutil.copytree(os.path.join(ROOT, 'netzwerk'), os.path.join(w, 'netzwerk'))
     shutil.copy(os.path.join(HERE, 'node_modules/@capacitor/core/dist/capacitor.js'), os.path.join(w, 'capacitor.js'))
     shutil.copy(os.path.join(ROOT, 'index.html'), os.path.join(w, 'index.html'))
     sub(os.path.join(w, 'index.html'), '<head>', '<head>\n<script src="capacitor.js"></script>')
