@@ -1,4 +1,4 @@
-# Builds android-app/www from the website files and patches the generated Android project.
+# Builds android-app/www from the website files and patches the generated Android project. Offline build: videos included.
 import os, re, shutil, sys, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 
