@@ -1,0 +1,50 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'netzwerk/*.html', 'android-app/**', '.github/workflows/build-apk.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - name: Signing key (kept between builds so updates install over the old app)
+        uses: actions/cache@v4
+        with:
+          path: ~/df-debug.keystore
+          key: df-debug-keystore-v1
+      - name: Build
+        run: |
+          set -eo pipefail
+          exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
+          mkdir -p ~/.android
+          if [ ! -f ~/df-debug.keystore ]; then
+            keytool -genkeypair -keystore ~/df-debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DeutschFlash"
+          fi
+          cp ~/df-debug.keystore ~/.android/debug.keystore
+          cd android-app
+          npm install --no-audit --no-fund
+          python3 prepare.py www
+          npx cap add android
+          python3 prepare.py android
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/DeutschFlash.apk"
+      - name: Publish APK
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release create "apk-$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/DeutschFlash.apk" --title "DeutschFlash APK $GITHUB_RUN_NUMBER" --notes "DeutschFlash.apk ডাউনলোড করে ইনস্টল করো।" --latest
+      - name: Publish log if the build failed
+        if: failure()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          tail -c 200000 "$RUNNER_TEMP/build.log" > "$RUNNER_TEMP/build-log.txt" || true
+          gh release create "log-$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/build-log.txt" --title "Build log $GITHUB_RUN_NUMBER" --prerelease
