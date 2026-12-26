@@ -10037,8 +10037,10 @@ try{ xhRender(); }catch(e){ console.error(e); }
   function grSum(){ return S.n+' বার · '+(S.dir==='bd'?'বাংলা → DE':'DE → বাংলা')+' · '+(S.rate<=0.6?'ধীর':S.rate>=1?'দ্রুত':'মাঝারি')+' · বিরতি '+S.gap+'s'; }
   function updSum(){ var e=document.getElementById('grSum'); if(e) e.textContent=grSum(); }
   function wire(b){
+    if(!b.dataset.wired){ b.dataset.wired='1';
     b.addEventListener('click',function(e){ var h=e.target.closest('#grSh'); if(h){ S.open=!S.open; document.getElementById('grSet').classList.toggle('open',S.open); } setTimeout(updSum,0); });
     b.addEventListener('input',function(){ setTimeout(updSum,0); });
+    }
     b.onclick=function(e){
       var t=e.target.closest('button'); if(!t) return;
       if(t.dataset.ik!==undefined){ stop(); S.imp.kaps=+t.dataset.ik?[+t.dataset.ik]:null; S.idx=-1; render(); }
