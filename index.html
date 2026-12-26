@@ -8364,7 +8364,19 @@ try{ xhRender(); }catch(e){ console.error(e); }
   function fltFn(f){ if(f==='all') return null; var W=wrongSet();
     return function(it){ var d=it.d||''; if(f==='verb') return !!it.v; if(f==='noun') return /^(der|die|das)\s+[^(\s]/.test(d); if(f==='der'||f==='die'||f==='das') return new RegExp('^'+f+'\\s+[^(\\s]').test(d); if(f==='wrong') return !!W[it.d]; return true; }; }
   window.glSetF=function(f){ GF=f; glPdfPick(); };
+  var GS=loadLS('df_glstyle','table')==='book'?'book':'table';
+  window.glStyle=function(v){ GS=v; saveLS('df_glstyle',v); glPdfPick(); };
+  function tableK(ks,flt){
+    var B=book(), h='', any=0;
+    ks.forEach(function(k){ var c=B[String(k)]; if(!c) return; var body='', n=0;
+      c.i.forEach(function(it){ if(it.s){ if(!flt) body+='<tr style="break-inside:avoid;break-after:avoid;"><td colspan="4" style="font-weight:800;color:#4361ee;">'+esc2(it.s)+'</td></tr>'; return; }
+        if(flt&&!flt(it)) return; n++;
+        body+='<tr style="break-inside:avoid;"><td style="color:#888;">'+n+'</td><td class="de">'+esc2(it.d)+'</td><td class="bn">'+esc2(it.b||'')+'</td><td>'+esc2(it.t||'')+(it.u?'<span class="sent-bn">'+esc2(it.u)+'</span>':'')+'</td></tr>'; });
+      if(!n) return; any=1; h+='<div class="sp-page"><h1>Kapitel '+k+': '+esc2(c.t)+'</h1><table><thead><tr><th>#</th><th>German</th><th>বাংলা</th><th>Satz (বাক্য)</th></tr></thead><tbody>'+body+'</tbody></table></div>'; });
+    return any?h:'<div style="padding:40px;text-align:center;color:#555;font-size:16px;">এই ফিল্টারে কোনো শব্দ পাওয়া যায়নি।</div>';
+  }
   window.glBuildK=function(ks,flt){
+    if(GS==='table') return tableK(ks,flt);
     var B=book(), h='<div class="sp-pdf gl-pdf">', any=0;
     ks.forEach(function(k){ var c=B[String(k)]; if(!c) return; var body='', n=0;
       c.i.forEach(function(it){ if(it.s){ if(!flt) body+='<div class="gl-sec">'+esc2(it.s)+'</div>'; } else if(!flt||flt(it)){ n++; body+=cardHtml(it,n); } });
@@ -8374,8 +8386,10 @@ try{ xhRender(); }catch(e){ console.error(e); }
   window.glPdfPick=function(){
     var B=book(), ks=Object.keys(B).map(Number).sort(function(a,b){return a-b;}), flt=fltFn(GF);
     var h='<div style="text-align:center;font-size:18px;font-weight:900;color:var(--text);margin-bottom:4px;">📕 Glossar PDF</div><div style="text-align:center;font-size:12px;color:var(--sub);margin-bottom:10px;">বইয়ের ক্রমে · কোন ধরনের শব্দ চান বেছে নিন</div>';
+    h+='<div class="gl-lbl">PDF কেমন হবে?</div><div>'+chips2([['table','📄 টেবিল (ছবি ছাড়া)'],['book','🖼 ছবিসহ']],GS,'glStyle')+'</div>';
     h+='<div class="gl-lbl">কোন শব্দ?</div><div>'+chips2(GFL,GF,'glSetF')+'</div>';
-    h+='<button class="btn btn-blue btn-full" style="margin:6px 0 8px;" onclick="glPdfGo(0)">📚 সব Kapitel (১২টা)</button><div style="max-height:40vh;overflow-y:auto;">';
+    h+='<button class="btn btn-gold btn-full" style="margin:6px 0 0;" onclick="closeModal();kwPdf()">⭐ শুধু জরুরি শব্দের PDF</button>';
+    h+='<button class="btn btn-blue btn-full" style="margin:6px 0 8px;" onclick="glPdfGo(0)">📚 সব Kapitel (১২টা)</button><div style="max-height:30vh;overflow-y:auto;">';
     ks.forEach(function(k){ var n=B[k].i.filter(function(x){ return !x.s&&(!flt||flt(x)); }).length; h+='<button class="btn btn-ghost btn-full" style="margin-bottom:6px;text-align:left;display:flex;justify-content:space-between;gap:8px;" onclick="glPdfGo('+k+')"><span>Kapitel '+k+': '+esc2(B[k].t)+'</span><span style="color:var(--sub);font-size:12px;">'+n+'</span></button>'; });
     h+='</div><button class="btn btn-ghost btn-full" style="margin-top:6px;" onclick="closeModal()">✕ বাতিল</button>'; openM(h); };
   window.glPdfGo=function(k){ closeModal(); var ks=kList(k), flt=fltFn(GF); setTimeout(function(){ openPDF(glBuildK(ks,flt)); },60); };
