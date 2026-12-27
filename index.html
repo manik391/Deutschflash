@@ -635,6 +635,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
         <div class="hm-hb">নতুন শব্দে নতুন আত্মবিশ্বাস। আজকের practice শুরু করো।</div>
         <div class="hm-go"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
       </div>
+      <div style="display:flex;gap:10px;margin:12px 0;"><div class="hm-card" role="button" tabindex="0" onclick="lvOpen(10)" style="flex:1;min-width:0;border-color:#4cc9f0;"><div style="font-size:24px;font-weight:900;color:#4cc9f0;">A1</div><div style="font-size:12px;color:var(--sub);margin-top:4px;">Glossar, বই, practice, প্ল্যান</div></div><div class="hm-card" role="button" tabindex="0" onclick="lvOpen(11)" style="flex:1;min-width:0;border-color:#2dd4a0;"><div style="font-size:24px;font-weight:900;color:#2dd4a0;">A2</div><div style="font-size:12px;color:var(--sub);margin-top:4px;">১ জানুয়ারি থেকে</div></div></div>
       <div class="hm-card hm-rev" onclick="rvOpen()"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#f8c94c22;">📅</div><div class="hm-ct">Daily Revision</div><div class="hm-cs" id="hmRevS">আজকের review ও ভুল শব্দ</div></div>
       <div class="hm-act">
         <div class="hm-card" onclick="switchTab('library')"><div class="hm-ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div><div class="hm-ic" style="background:#4361ee22;">📂</div><div class="hm-ct">Library</div><div class="hm-cs">Deck ও শব্দ ভাণ্ডার</div></div>
@@ -3179,8 +3180,8 @@ function openDrawer(){
   document.getElementById('drawer').setAttribute('aria-hidden','false');
 }
 function drToggle(i){
-  var opening = document.getElementById('drS'+i).style.display==='none';
-  drCollapse();
+  var me=document.getElementById('drS'+i), opening = me.style.display==='none';
+  document.querySelectorAll('#drawer .dr-sub').forEach(function(x){ if(x!==me&&x.contains(me)) return; x.style.display='none'; var g=document.getElementById('drG'+x.id.slice(3)); if(g){ g.setAttribute('aria-expanded','false'); var a=g.querySelector('.dr-arr'); if(a) a.style.transform=''; } });
   if(opening){ document.getElementById('drS'+i).style.display='block'; var g=document.getElementById('drG'+i); g.setAttribute('aria-expanded','true'); g.querySelector('.dr-arr').style.transform='rotate(180deg)'; }
 }
 function drCollapse(){
@@ -10862,6 +10863,36 @@ clearAllData=window.clearAllData=function(){ DFSafe.askReset(); };
     });
     openPDF(h);
   };
+})();
+</script>
+<script>
+/* মেনু: A1 আর A2 আলাদা সেকশন */
+(function(){
+  var body=document.querySelector('#drawer .dr-body'); if(!body) return;
+  function item(code){ return body.querySelector('.dr-item[onclick^="drGo(\''+code+'"]'); }
+  function group(i){ return [document.getElementById('drG'+i),document.getElementById('drS'+i)]; }
+  function section(i,ico,title,sub){
+    var g=document.createElement('button'); g.className='dr-item dr-grp'; g.id='drG'+i; g.setAttribute('aria-expanded','false'); g.onclick=function(){ drToggle(i); };
+    g.innerHTML='<span class="dr-ico">'+ico+'</span><span style="flex:1;">'+title+'<small>'+sub+'</small></span><span class="dr-arr">▼</span>';
+    var d=document.createElement('div'); d.className='dr-sub'; d.id='drS'+i; d.style.cssText='display:none;margin:0 0 6px 14px;padding-left:8px;border-left:2px solid var(--cyan);';
+    return [g,d];
+  }
+  function soon(ico,title,sub){ var b=document.createElement('button'); b.className='dr-item'; b.innerHTML='<span class="dr-ico">'+ico+'</span><span>'+title+'<small>'+sub+'</small></span>';
+    b.onclick=function(){ showToast(title+': ফাইল দিলে যোগ হবে'); }; return b; }
+  var a1=section(10,'📘','A1 সেকশন','Netzwerk neu A1-এর সব কিছু'), a2=section(11,'📗','A2 সেকশন','১ জানুয়ারি থেকে');
+  var first=body.firstElementChild;
+  [a1[0],a1[1],a2[0],a2[1]].forEach(function(n){ body.insertBefore(n,first); });
+  var add=function(n){ if(n) a1[1].appendChild(n); };
+  /* backup আর বাবল সাধারণ জিনিস, তাই সেটিংসে */
+  var set=document.getElementById('drS4'); ['dfBackupOpen','dfFabEdit','dfFabToggle'].forEach(function(c){ var n=item(c); if(n) set.appendChild(n); });
+  ['npOpen','kwOpen','grOpen','nwOpen'].forEach(function(c){ add(item(c)); });
+  add(soon('📗','A1 Übungsbuch','শিগগিরই: ফাইল দিলে যোগ হবে'));
+  [1,5,6,7,8,3].forEach(function(i){ group(i).forEach(add); });
+  add(item('stOpen'));
+  a2[1].appendChild(soon('📕','A2 Glossar','শিগগিরই: ফাইল দিলে যোগ হবে'));
+  a2[1].appendChild(soon('📖','A2 Kursbuch','শিগগিরই: ফাইল দিলে যোগ হবে'));
+  a2[1].appendChild(soon('📗','A2 Übungsbuch','শিগগিরই: ফাইল দিলে যোগ হবে'));
+  window.lvOpen=function(i){ openDrawer(); if(document.getElementById('drS'+i).style.display==='none') drToggle(i); body.scrollTop=0; };
 })();
 </script>
 </body>
