@@ -946,6 +946,10 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
   <div class="inner-page-bar"><button class="back-btn" onclick="showPage('pgApp')">←</button><span class="ipb-title">🌙 A1 রাতের প্ল্যান</span></div>
   <div id="npBody" style="padding:14px 16px 90px;"></div>
 </div>
+<div id="pgA2Plan" class="page">
+  <div class="inner-page-bar"><button class="back-btn" onclick="apPageBack()">←</button><span class="ipb-title">📅 A2 শব্দের ৩ মাসের প্ল্যান</span></div>
+  <div id="apBody" style="padding:14px 16px 90px;"></div>
+</div>
 <div id="pgKw" class="page">
   <div class="inner-page-bar"><button class="back-btn" onclick="kwBack()">←</button><span class="ipb-title">⭐ জরুরি শব্দ</span></div>
   <div id="kwBody" style="padding:14px 16px 90px;"></div>
@@ -9958,6 +9962,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
   function load(){ if(S.a2) return load2(); if(S.data) return S.data; try{ S.data=JSON.parse(document.getElementById('netzwerkData').textContent); }catch(e){ S.data={}; } return S.data; }
   function imp(){ return !!S.imp; }
   function rowsFor(){
+    if(S.list){ var q1=S.q.trim().toLowerCase(); return S.list.filter(function(r){ return (S.cat==='Alle'||r.c===S.cat)&&(!q1||(r.de+' '+r.bn).toLowerCase().indexOf(q1)>=0); }); }
     if(imp()){ var q0=S.q.trim().toLowerCase(); return kwRows(S.cat,S.imp.kaps).filter(function(r){ return !q0||(r.de+' '+r.bn).toLowerCase().indexOf(q0)>=0; }); }
     var d=(load()[String(S.k)])||{}, out=[], q=S.q.trim().toLowerCase();
     var ov=_ovGet(); Object.keys(d).forEach(function(c){ if(S.cat!=='Alle'&&S.cat!==c) return; d[c].forEach(function(r){ var o=ov[_nz(r[0])]; out.push(o?{de:o.german,bn:o.bengali,en:o.english,sd:o.sentence,sb:o.sentenceBn,c:c}:{de:r[0],bn:r[1],en:r[2],sd:r[3],sb:r[4],c:c}); }); });
@@ -10021,7 +10026,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
   function tg(id,on){ return '<button type="button" class="gr-tg'+(on?' on':'')+'" data-t="'+id+'" aria-label="'+id+'"></button>'; }
   function render(){
     S.rows=rowsFor(); var b=document.getElementById('grBody'); var h='';
-    if(imp()&&S.imp.lv===2) h+=''; else if(imp()) h+='<div class="gr-chips">'+[0,1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){ var ks=S.imp.kaps, on=i?!!ks&&ks.indexOf(i)>=0:!ks; return '<button type="button" class="gr-chip'+(on?' on':'')+'" data-ik="'+i+'">'+(i?'Kapitel '+i:'সব Kapitel')+'</button>'; }).join('')+'</div>';
+    if(S.list) h+=''; else if(imp()&&S.imp.lv===2) h+=''; else if(imp()) h+='<div class="gr-chips">'+[0,1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){ var ks=S.imp.kaps, on=i?!!ks&&ks.indexOf(i)>=0:!ks; return '<button type="button" class="gr-chip'+(on?' on':'')+'" data-ik="'+i+'">'+(i?'Kapitel '+i:'সব Kapitel')+'</button>'; }).join('')+'</div>';
     else h+='<div class="gr-chips">'+Array.apply(null,{length:12}).map(function(_,i){ return '<button type="button" class="gr-chip'+(S.k===i+1?' on':'')+'" data-k="'+(i+1)+'">Kapitel '+(i+1)+'</button>'; }).join('')+'</div>';
     h+='<div class="gr-chips">'+(imp()?['Alle'].concat(kwCats()):CATS).map(function(c){ return '<button type="button" class="gr-chip'+(S.cat===c?' on':'')+'" data-c="'+c+'">'+c+'</button>'; }).join('')+'</div>';
     var seg=function(att,arr,cur){ return '<div class="gr-seg full">'+arr.map(function(x){ return '<button type="button" data-'+att+'="'+x[0]+'" class="'+(String(cur)===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div>'; };
@@ -10045,7 +10050,7 @@ try{ xhRender(); }catch(e){ console.error(e); }
       +'<div class="gr-fl"><label>🇧🇩 বাংলা ভয়েস</label><div class="gr-vr"><select class="gr-sel" id="grVbn"></select><button type="button" class="gr-ts" data-ts="bn">▶ টেস্ট</button></div></div>'
       +'</div></div>';
     h+='<input class="gr-srch" id="grQ"  placeholder="🔍 খোঁজো..." value="'+esc2(S.q)+'"/>';
-    h+='<div style="font-size:12px;color:var(--sub);font-weight:700;margin:2px 2px 10px;">'+S.rows.length+'টি শব্দ'+(imp()?(S.imp.lv===2?' · দ্বিতীয় ধাপ':S.imp.kaps?' · Kapitel '+S.imp.kaps.join(', '):' · সব Kapitel'):' · Kapitel '+__x(S.k))+(S.cat!=='Alle'?' · '+S.cat:'')+'</div>';
+    h+='<div style="font-size:12px;color:var(--sub);font-weight:700;margin:2px 2px 10px;">'+S.rows.length+'টি শব্দ'+(S.list?' · '+S.listLabel:imp()?(S.imp.lv===2?' · দ্বিতীয় ধাপ':S.imp.kaps?' · Kapitel '+S.imp.kaps.join(', '):' · সব Kapitel'):' · Kapitel '+__x(S.k))+(S.cat!=='Alle'?' · '+S.cat:'')+'</div>';
     h+=S.rows.map(function(r,i){ return '<div class="gr-w" id="grW'+i+'"><button type="button" class="gr-pl" data-p="'+i+'" aria-label="শোনো">🔊</button><div class="t"><div class="gr-de">'+esc2(r.de)+'</div><div class="gr-bn">'+esc2(r.bn)+'</div>'+(r.sd?'<div class="gr-sd">'+esc2(r.sd)+'</div>':'')+(r.sb?'<div class="gr-sb">'+esc2(r.sb)+'</div>':'')+'<div class="gr-cat">'+esc2(r.c.toUpperCase())+'</div></div></div>'; }).join('')
        ||'<div style="text-align:center;color:var(--muted);padding:40px 10px;">কোনো শব্দ নেই।</div>';
     b.innerHTML=h; wire(b); upBar();
@@ -10104,8 +10109,8 @@ try{ xhRender(); }catch(e){ console.error(e); }
   }
   function upBar(){
     var m=document.getElementById('grMain'); if(!m) return;
-    m.textContent=S.playing?'⏹ থামাও':(imp()?'▶ সব শব্দ চালাও':'▶ Kapitel '+S.k+' চালাও'); m.classList.toggle('stop',S.playing);
-    var nw=document.getElementById('grNow'); if(nw&&!S.playing&&S.idx<0) nw.textContent=imp()?'🔊 কোনো শব্দের 🔊 চাপো, অথবা সব শব্দ চালাও':'🔊 কোনো শব্দের 🔊 চাপো, অথবা পুরো Kapitel চালাও';
+    m.textContent=S.playing?'⏹ থামাও':((imp()||S.list)?'▶ সব শব্দ চালাও':'▶ Kapitel '+S.k+' চালাও'); m.classList.toggle('stop',S.playing);
+    var nw=document.getElementById('grNow'); if(nw&&!S.playing&&S.idx<0) nw.textContent=(imp()||S.list)?'🔊 কোনো শব্দের 🔊 চাপো, অথবা সব শব্দ চালাও':'🔊 কোনো শব্দের 🔊 চাপো, অথবা পুরো Kapitel চালাও';
   }
   function mark(i){
     S.idx=i; document.querySelectorAll('.gr-w.on').forEach(function(x){ x.classList.remove('on'); });
@@ -10129,12 +10134,12 @@ try{ xhRender(); }catch(e){ console.error(e); }
     if(!S.rows.length) return; stop(); ov(); var tok=++S.tok; S.playing=true; upBar();
     (function nextRow(j){
       if(tok!==S.tok) return;
-      if(j>=S.rows.length){ S.playing=false; S.idx=-1; upBar(); var nw=document.getElementById('grNow'); if(nw) nw.textContent=imp()?'✅ সব শব্দ শেষ':'✅ Kapitel '+S.k+' শেষ'; return; }
+      if(j>=S.rows.length){ S.playing=false; S.idx=-1; upBar(); var nw=document.getElementById('grNow'); if(nw) nw.textContent=(imp()||S.list)?'✅ সব শব্দ শেষ':'✅ Kapitel '+S.k+' শেষ'; return; }
       mark(j); run(steps(S.rows[j]),tok,function(){ setTimeout(function(){ nextRow(j+1); }, 400); });
     })(i);
   }
   var glCat='Alle';
-  window.grOpen=function(opt){ var o=build(); stop(); if(!S.imp) glCat=S.cat; S.a2=!!(opt&&opt.a2); S.imp=(opt&&!opt.a2)?opt:null; S.cat=S.imp?S.imp.cat:glCat; S.q=''; S.idx=-1;
+  window.grOpen=function(opt){ var o=build(); stop(); if(!S.imp) glCat=S.cat; S.a2=!!(opt&&opt.a2); S.list=(opt&&opt.list)||null; S.listLabel=(opt&&opt.label)||''; S.imp=(opt&&!opt.a2)?opt:null; S.cat=S.imp?S.imp.cat:glCat; S.q=''; S.idx=-1;
     o.querySelector('#grTop b').textContent=S.imp?'⭐ জরুরি শব্দ: অটো প্লে':(S.a2?'🔁 A2 Glossar Repeat':'🔁 Glossar Repeat'); document.getElementById('grNow').textContent=''; render(); o.classList.add('on'); document.getElementById('grBody').scrollTop=0; };
   window.grState=S;
 })();
@@ -10905,7 +10910,8 @@ clearAllData=window.clearAllData=function(){ DFSafe.askReset(); };
   [1,5,6,7,8,3].forEach(function(i){ group(i).forEach(add); });
   add(item('stOpen'));
   function go(code,ico,title,sub){ var b=document.createElement('button'); b.className='dr-item'; b.setAttribute('onclick',"drGo('"+code.replace(/'/g,"\\'")+"')"); b.innerHTML='<span class="dr-ico">'+ico+'</span><span>'+title+'<small>'+sub+'</small></span>'; return b; }
-  [['grOpen({a2:1})','🔁','A2 Glossar Repeat','Kapitel অনুযায়ী শব্দ + বাক্য বারবার শোনো'],
+  [['apOpen()','📅','A2 ৩ মাসের প্ল্যান','শব্দ: দিনভিত্তিক প্ল্যান ও ট্র্যাকার'],
+   ['grOpen({a2:1})','🔁','A2 Glossar Repeat','Kapitel অনুযায়ী শব্দ + বাক্য বারবার শোনো'],
    ['glPdfPick(2)','📕','A2 Glossar PDF','শব্দ, অর্থ ও বাক্য'],
    ['glQuizMenu(2)','🎯','A2 Glossar কুইজ','Kapitel ধরে শব্দ ও article'],
    ['glQpdfMenu(2)','📝','A2 কুইজ PDF','হাতে লেখা পরীক্ষা, উত্তরপত্র আলাদা'],
@@ -10913,6 +10919,161 @@ clearAllData=window.clearAllData=function(){ DFSafe.askReset(); };
   a2[1].appendChild(soon('📖','A2 Kursbuch','শিগগিরই: ফাইল দিলে যোগ হবে'));
   a2[1].appendChild(soon('📗','A2 Übungsbuch','শিগগিরই: ফাইল দিলে যোগ হবে'));
   window.lvOpen=function(i){ openDrawer(); if(document.getElementById('drS'+i).style.display==='none') drToggle(i); body.scrollTop=0; };
+})();
+</script>
+<style>
+#apBody .ap-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0;}
+#apBody .ap-grid button{background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:9px;padding:5px 0;font-family:inherit;cursor:pointer;}
+#apBody .ap-grid b{display:block;font-size:13px;}
+#apBody .ap-grid small{display:block;font-size:9px;color:var(--sub);}
+#apBody .ap-grid .rv{border-style:dashed;}
+#apBody .ap-grid .done{background:rgba(45,212,160,.22);border-color:var(--green);}
+#apBody .ap-grid .late{border-color:var(--gold,#f5b942);}
+#apBody .ap-grid .sel{outline:3px solid var(--cyan);}
+#apBody .ap-w{display:flex;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:8px;}
+#apBody .ap-w>div{flex:1;min-width:0;overflow-wrap:anywhere;}
+#apBody .ap-w button{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;}
+#apBody .ap-sub{font-size:12px;color:var(--sub);}
+</style>
+<script>
+/* A2 শব্দ: ৩ মাসের (৯০ দিন) প্ল্যান + ট্র্যাকার। ডেটা: a2Book */
+(function(){
+  var DAYS=90, MON=['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'], PLAN=null, ALL={}, KAP={}, sel=-1, view='day', Q=null, armed=false;
+  function $(i){ return document.getElementById(i); }
+  function E(s){ return __x(s); }
+  function bn(n){ return String(n).replace(/\d/g,function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function st(){ var s=loadLS('df_a2plan',null); if(!s||typeof s!=='object') s={}; ['c','q','w','h'].forEach(function(k){ if(!s[k]) s[k]={}; }); if(!/^\d{4}-\d\d-\d\d$/.test(s.start||'')) s.start='2027-01-02'; return s; }
+  function save(s){ saveLS('df_a2plan',s); }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  /* ৯০ দিন: ১০ সপ্তাহ (৬ দিন নতুন + ১ দিন ঝালাই) = ৭০, ১২ দিন Kapitel ঝালাই, শেষ ৮ দিন পরীক্ষা */
+  function build(){
+    if(PLAN) return PLAN;
+    var B=JSON.parse($('a2Book').textContent), ks=Object.keys(B).sort(function(a,b){ return a-b; }), total=0;
+    ks.forEach(function(k){ KAP[k]={t:B[k].t,w:[]}; B[k].i.forEach(function(it){ if(it.s) return; var r={key:k+':'+it.d+':'+it.b,k:+k,de:a2Head(it),bn:it.b,en:it.e||'',sd:it.t,sb:it.u,c:it.c}; KAP[k].w.push(r); ALL[r.key]=r; total++; }); });
+    var share=ks.map(function(k){ var x=KAP[k].w.length*60/total; return {k:k,n:Math.floor(x),f:x-Math.floor(x)}; });
+    var left=60-share.reduce(function(a,s){ return a+s.n; },0);
+    share.slice().sort(function(a,b){ return b.f-a.f; }).slice(0,left).forEach(function(s){ s.n++; });
+    var chunks=[];
+    share.forEach(function(s){ var w=KAP[s.k].w, p=0; for(var i=0;i<s.n;i++){ var q=Math.round(w.length*(i+1)/s.n); chunks.push({type:'new',k:+s.k,part:i+1,parts:s.n,words:w.slice(p,q)}); p=q; } });
+    var P=[], c=0, week=[];
+    for(var d=0;d<70;d++){
+      if(d%7===6){ P.push({type:'week',n:(d+1)/7,words:week}); week=[]; }
+      else { var x=chunks[c++]; P.push(x); week=week.concat(x.words); }
+    }
+    ks.forEach(function(k){ P.push({type:'kap',k:+k,words:KAP[k].w}); });
+    [[1,3],[4,6],[7,9],[10,12]].forEach(function(r){ var w=[]; for(var k=r[0];k<=r[1];k++) w=w.concat(KAP[k].w); P.push({type:'block',a:r[0],b:r[1],words:w}); });
+    var all=[]; ks.forEach(function(k){ all=all.concat(KAP[k].w); });
+    P.push({type:'wrong',words:all},{type:'mock',n:1,words:all},{type:'mock',n:2,words:all},{type:'final',words:all});
+    return PLAN=P;
+  }
+  function words(i){ var d=build()[i]; if(d.type!=='wrong') return d.words; var s=st(); var a=Object.keys(ALL).filter(function(k){ return s.w[k]||s.h[k]; }).map(function(k){ return ALL[k]; }); return a.length?a:d.words; }
+  function title(d){
+    if(d.type==='new') return 'Kapitel '+d.k+' · ভাগ '+bn(d.part)+'/'+bn(d.parts);
+    if(d.type==='week') return 'সপ্তাহ '+bn(d.n)+' ঝালাই';
+    if(d.type==='kap') return 'Kapitel '+d.k+' পুরোটা ঝালাই';
+    if(d.type==='block') return 'Kapitel '+d.a+'–'+d.b+' ঝালাই';
+    if(d.type==='wrong') return 'ভুল ও কঠিন শব্দ';
+    if(d.type==='mock') return 'মডেল পরীক্ষা '+bn(d.n);
+    return 'শেষ পরীক্ষা';
+  }
+  function qn(i){ var t=build()[i].type, n=words(i).length; return Math.min(n, t==='new'?n:t==='week'||t==='wrong'?30:t==='kap'?40:t==='block'?50:100); }
+  function tasks(i){
+    var t=build()[i].type, a=[];
+    if(t==='new'){ if(i) a.push(['o','🔁 আগের দিনের শব্দ ঝালাই','৫–১০ মিনিট']);
+      a.push(['l','🎧 আজকের শব্দ শোনো ও সাথে বলো','অটো প্লে, অন্তত ২ বার'],['r','📖 বাক্যসহ পড়ো, কঠিনগুলোতে ⭐ দাও','article ও plural-সহ'],['q','🎯 পরীক্ষা দাও ('+bn(qn(i))+'টা)','ভুলগুলো আলাদা জমা হয়']); }
+    else a.push(['l','🎧 কঠিন ও ভুল শব্দ শোনো','⭐ আর ভুলের তালিকা'],['r','📖 তালিকায় চোখ বুলাও','অর্থ ঢেকে মনে করার চেষ্টা করো'],['q','🎯 পরীক্ষা দাও ('+bn(qn(i))+'টা)','ভুল আর কঠিন শব্দ আগে আসে']);
+    return a;
+  }
+  function done(s,i){ return tasks(i).every(function(t){ return s.c[i+'-'+t[0]]; }); }
+  function date(i){ var p=st().start.split('-'); return new Date(+p[0],+p[1]-1,+p[2]+i); }
+  function dstr(i){ var d=date(i); return bn(d.getDate())+' '+MON[d.getMonth()]; }
+  function today(){ var p=st().start.split('-'), n=new Date(Date.now()-4*3600000); return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(+p[0],+p[1]-1,+p[2]))/86400000); }
+  function bar(p){ return '<div class="st-bar"><i style="width:'+p+'%"></i></div>'; }
+  function btn(cls,fn,txt){ return '<button class="btn '+cls+' btn-full" style="margin-bottom:8px;" onclick="'+fn+'">'+txt+'</button>'; }
+
+  function render(){
+    var P=build(), s=st(); $('apBody').innerHTML = view==='quiz'?quizHtml():view==='list'?listHtml(s):dayHtml(P,s);
+  }
+  function dayHtml(P,s){
+    var T=today(), nd=0, nw=0, tw=0, streak=0, due=Math.max(0,Math.min(DAYS,T)), behind=0;
+    P.forEach(function(d,i){ var ok=done(s,i); if(ok) nd++; if(d.type==='new'){ tw+=d.words.length; if(ok) nw+=d.words.length; } if(i<due&&!ok) behind++; });
+    for(var j=Math.min(DAYS-1,T);j>=0;j--){ if(done(s,j)) streak++; else if(j!==T) break; }
+    var pct=Math.floor(nd*100/DAYS);
+    var h='<div class="ap-sub">'+dstr(0)+' – '+dstr(DAYS-1)+' · ৯০ দিন · '+bn(tw)+'টা শব্দ · নতুন দিনে গড়ে '+bn(Math.round(tw/60))+'টা</div>';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">'+bar(pct)+'<b style="min-width:44px;text-align:right;">'+bn(pct)+'%</b></div>';
+    h+='<div class="ap-sub" style="margin-top:4px;">'+bn(nd)+'/৯০ দিন · '+bn(nw)+'/'+bn(tw)+' শব্দ · টানা '+bn(streak)+' দিন</div>';
+    h+='<div style="font-size:13px;margin-top:6px;color:var(--text);">'+(T<0?'শুরু হতে আর '+bn(-T)+' দিন':behind?'⚠️ '+bn(behind)+' দিন পিছিয়ে আছ। আজকেরটার সাথে একটা করে বাকি দিন ধরো।':'✅ প্ল্যান অনুযায়ী আছ')+'</div>';
+    h+='<div class="ap-sub" style="margin-top:10px;">শুরুর তারিখ <input type="date" value="'+E(s.start)+'" onchange="apStart(this.value)" style="background:var(--card);border:1.5px solid var(--border);color:var(--text);border-radius:11px;padding:5px 8px;font-family:inherit;"></div>';
+    var d=P[sel], w=words(sel);
+    h+='<div class="st-card" style="margin-top:12px;"><div style="font-weight:900;font-size:16px;">দিন '+bn(sel+1)+' · '+dstr(sel)+(sel===T?' (আজ)':'')+'</div><div style="color:var(--green);font-weight:800;margin:3px 0;">'+title(d)+'</div><div class="ap-sub" style="margin-bottom:8px;">'+(d.k?E(KAP[d.k].t)+' · ':'')+bn(w.length)+'টা শব্দ</div>';
+    tasks(sel).forEach(function(t){ var id=sel+'-'+t[0], on=!!s.c[id];
+      h+='<button class="st-task'+(on?' on':'')+'" onclick="apTog(\''+id+'\')"><span class="st-chk">'+(on?'✓':'')+'</span><span style="flex:1;min-width:0;"><div class="st-n">'+t[1]+'</div><div class="st-d">'+t[2]+'</div></span></button>'; });
+    if(s.q[sel]) h+='<div class="ap-sub" style="margin:6px 0;">শেষ পরীক্ষার ফল: '+bn(s.q[sel][0])+'/'+bn(s.q[sel][1])+'</div>';
+    h+='<div style="margin-top:8px;">';
+    if(sel&&d.type==='new') h+=btn('btn-ghost','apPlay('+(sel-1)+')','🔁 আগের দিনের শব্দ শোনো');
+    h+=btn('btn-gold','apPlay('+sel+')','▶ '+(d.type==='new'?'আজকের শব্দ শোনো':'কঠিন/ভুল শব্দ শোনো'))+btn('btn-blue','apList()','📖 শব্দ দেখো')+btn('btn-blue','apQuiz()','🎯 পরীক্ষা')+'</div></div>';
+    h+='<div style="font-weight:900;margin-top:4px;">পুরো প্ল্যান</div><div class="ap-sub">ভাঙা দাগ = ঝালাই/পরীক্ষার দিন · সবুজ = শেষ · হলুদ = বাকি পড়ে আছে</div>';
+    h+='<div class="ap-grid">'+P.map(function(x,i){ var ok=done(s,i), lab=x.type==='new'?'K'+x.k:x.type==='week'?'🔁':x.type==='kap'?'K'+x.k+'✓':x.type==='block'?x.a+'-'+x.b:x.type==='wrong'?'⭐':'📝';
+      return '<button class="'+(x.type!=='new'?'rv ':'')+(ok?'done ':i<due?'late ':'')+(i===sel?'sel':'')+'" onclick="apSel('+i+')" title="'+dstr(i)+'"><b>'+bn(i+1)+'</b><small>'+lab+'</small></button>'; }).join('')+'</div>';
+    h+=btn('btn-ghost','apPdf()','📄 ৯০ দিনের প্ল্যান PDF');
+    h+=btn('btn-ghost','apReset()',armed?'আবার চাপলে এই দিনের টিক মুছে যাবে':'এই দিনের টিক মুছে ফেলো');
+    return h;
+  }
+  /* দিনের শব্দ: নতুন দিনে সবটা; ঝালাই দিনে শুধু কঠিন/ভুল (না থাকলে সব) */
+  function playRows(i){ var w=words(i), s=st(); if(build()[i].type==='new') return w; var h=w.filter(function(r){ return s.h[r.key]||s.w[r.key]; }); return h.length?h:w; }
+  window.apPlay=function(i){ grOpen({a2:1,list:playRows(i),label:'দিন '+bn(i+1)}); };
+  function listHtml(s){
+    var w=words(sel);
+    var h=btn('btn-ghost','apBack()','← দিন '+bn(sel+1)+'-এ ফেরো')+'<div class="ap-sub" style="margin-bottom:8px;">'+bn(w.length)+'টা শব্দ · কঠিন লাগলে ☆ চাপো</div>';
+    w.forEach(function(r,i){ h+='<div class="ap-w"><div><b style="font-size:16px;color:var(--text);">'+E(r.de)+'</b> <span style="font-size:13px;color:var(--cyan);">'+E(r.bn)+'</span><div style="font-size:14px;color:var(--text);margin-top:4px;">'+E(r.sd)+'</div><div class="ap-sub">'+E(r.sb)+'</div></div><span style="display:flex;flex-direction:column;gap:6px;"><button onclick="apSay('+i+')" aria-label="শোনো">🔊</button><button onclick="apHard('+i+',this)" aria-label="কঠিন">'+(s.h[r.key]?'⭐':'☆')+'</button></span></div>'; });
+    return h+btn('btn-blue','apQuiz()','🎯 পরীক্ষা');
+  }
+  window.apSay=function(i){ var r=words(sel)[i]; speak(r.de+'. '+r.sd,'de-DE'); };
+  window.apHard=function(i,b){ var s=st(), r=words(sel)[i]; if(s.h[r.key]) delete s.h[r.key]; else s.h[r.key]=1; save(s); b.textContent=s.h[r.key]?'⭐':'☆'; };
+
+  window.apQuiz=function(){
+    var w=words(sel), s=st(), n=qn(sel);
+    var first=shuffle(w.filter(function(r){ return s.w[r.key]||s.h[r.key]; })), rest=shuffle(w.filter(function(r){ return !(s.w[r.key]||s.h[r.key]); }));
+    Q={list:shuffle(first.concat(rest).slice(0,n)),i:0,ok:0,day:sel,ans:null,opts:null}; view='quiz'; next(); window.scrollTo(0,0);
+  };
+  /* জোড় প্রশ্ন: জার্মান → বাংলা; বিজোড়: বাংলা → জার্মান (article যাচাই) */
+  function next(){
+    var r=Q.list[Q.i]; if(r){ var f=Q.i%2?'de':'bn', seen={}; seen[r[f]]=1; var o=[r[f]];
+      shuffle(words(Q.day)).concat(shuffle(Object.keys(ALL).map(function(k){ return ALL[k]; }))).some(function(x){ if(!seen[x[f]]){ seen[x[f]]=1; o.push(x[f]); } return o.length===4; });
+      Q.f=f; Q.opts=shuffle(o); Q.ans=null; }
+    render();
+  }
+  function quizHtml(){
+    var h=btn('btn-ghost','apBack()','← বন্ধ করো'), r=Q.list[Q.i];
+    if(!r) return h+'<div class="st-card" style="text-align:center;"><div style="font-size:34px;font-weight:900;">'+bn(Q.ok)+'/'+bn(Q.list.length)+'</div><div class="ap-sub">পরীক্ষা শেষ · ভুল শব্দ পরের ঝালাইয়ে আগে আসবে</div></div>'+btn('btn-blue','apQuiz()','🔁 আবার দাও');
+    h+='<div class="ap-sub">'+bn(Q.i+1)+'/'+bn(Q.list.length)+'</div><div class="st-card" style="text-align:center;"><div class="ap-sub">'+(Q.f==='bn'?'বাংলা অর্থ কী?':'জার্মান কোনটা?')+'</div><div style="font-size:24px;font-weight:900;margin-top:8px;">'+E(Q.f==='bn'?r.de:r.bn)+'</div></div>';
+    Q.opts.forEach(function(o,i){ var c=Q.ans===null?'':o===r[Q.f]?'border-color:var(--green);background:rgba(45,212,160,.18);':i===Q.ans?'border-color:#f0506e;background:rgba(240,80,110,.18);':'';
+      h+='<button class="q-opt" style="'+c+'" onclick="apAns('+i+')">'+E(o)+'</button>'; });
+    if(Q.ans!==null) h+='<div class="ap-sub" style="margin:8px 0;">'+E(r.sd)+'<br>'+E(r.sb)+'</div>'+btn('btn-blue','apNext()',Q.i<Q.list.length-1?'পরের প্রশ্ন →':'ফলাফল ✅');
+    return h;
+  }
+  window.apAns=function(i){ if(Q.ans!==null) return; var r=Q.list[Q.i], s=st(); Q.ans=i; if(Q.opts[i]===r[Q.f]){ Q.ok++; delete s.w[r.key]; } else s.w[r.key]=1; save(s); if(Q.f==='bn') speak(r.de,'de-DE'); render(); };
+  window.apNext=function(){ Q.i++; if(!Q.list[Q.i]){ var s=st(); s.q[Q.day]=[Q.ok,Q.list.length]; s.c[Q.day+'-q']=1; save(s); } next(); };
+  window.apList=function(){ view='list'; render(); window.scrollTo(0,0); };
+  window.apBack=function(){ view='day'; render(); };
+  window.apSel=function(i){ sel=i; armed=false; render(); window.scrollTo(0,0); };
+  window.apTog=function(id){ var s=st(); if(s.c[id]) delete s.c[id]; else s.c[id]=1; save(s); armed=false; render(); };
+  window.apStart=function(v){ if(!/^\d{4}-\d\d-\d\d$/.test(v)) return; var s=st(); s.start=v; save(s); sel=Math.max(0,Math.min(DAYS-1,today())); render(); };
+  window.apReset=function(){ if(!armed){ armed=true; render(); return; } var s=st(); tasks(sel).forEach(function(t){ delete s.c[sel+'-'+t[0]]; }); delete s.q[sel]; save(s); armed=false; render(); };
+  window.apOpen=function(){ build(); armed=false; view='day'; sel=Math.max(0,Math.min(DAYS-1,today())); render(); showPage('pgA2Plan'); };
+  window.apPageBack=function(){ if(view!=='day'){ view='day'; render(); } else showPage('pgApp'); };
+  window.apPdf=function(){
+    var P=build(), h='';
+    for(var from=0;from<DAYS;from+=30){
+      h+='<div class="sp-page"><h1>A2 শব্দ: ৩ মাসের প্ল্যান ('+bn(from+1)+'–'+bn(from+30)+' দিন)</h1>';
+      if(!from) h+='<p><b>রোজ (নতুন দিন):</b> আগের দিন ঝালাই → শোনো ও বলো → বাক্যসহ পড়ো → পরীক্ষা। <b>প্রতি ৭ম দিন:</b> সপ্তাহের ঝালাই। <b>দিন ৭১–৮২:</b> দিনে একটা Kapitel। <b>দিন ৮৩–৯০:</b> বড় ঝালাই ও পরীক্ষা।</p>';
+      h+='<table><thead><tr><th>দিন</th><th>তারিখ</th><th>পড়া</th><th>শব্দ</th><th>✓</th></tr></thead><tbody>';
+      for(var i=from;i<from+30;i++){ var d=P[i]; h+='<tr style="break-inside:avoid;'+(d.type!=='new'?'background:#eef2ff;':'')+'"><td>'+bn(i+1)+'</td><td>'+dstr(i)+'</td><td>'+title(d)+(d.type==='new'?'<br><span style="color:#777;font-size:.85em;">'+E(d.words[0].de)+' … '+E(d.words[d.words.length-1].de)+'</span>':'')+'</td><td>'+(d.type==='wrong'?'⭐':bn(d.words.length))+'</td><td>☐</td></tr>'; }
+      h+='</tbody></table></div>';
+    }
+    openPDF(h);
+  };
 })();
 </script>
 </body>
